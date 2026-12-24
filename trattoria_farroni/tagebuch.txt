@@ -1,0 +1,79 @@
+1. Stunde, ich habe das HTML kreiert, ich habe alle 5 htmls angefangen zu editieren, 
+ich habe die Startseite, und die links zu den Menü und zu den Standorten
+Ich habe alle links gemacht und alles editiert
+2. Stunde, ich habe Tom geholfen und das Logo im Titel geschriebn, ausserdem habe ich 
+Bilder hinzugefügt. Nächste stunde werde ich die Geschichte machen
+3. Stunde, ich habe die Geschichte bearbeitet und mit den Auszeichnungen angefangen
+4. Stunde, ich habe die Auszeichnungen fertig gemacht und das button reservieren mit den
+node.js gemacht. Ausserdem habe ich habe das button meine Reserven fertig gemacht
+
+Externer link sieht man nicht!!! Es ist in Auszeichnungen, in Michelin-Sterne, in Michelin Stern, Sie muessen das Mouse über das Wort machen
+ERKLAERUNG: Ich habe viele Styles hinzugefügt. Ich weiss das ich es nicht konnte, aber im text stand, das es sauber sein sollte und wenn ich alles in einen einzelnen gemacht hätte, dann wäre ich gerade tod. Danke fur den verstandnis
+
+
+MEIN EXTRA: Ich wollte, dass du eine Reserve machen kannst (offensichtlich ist es nicht wahr) und dann eine andere Seite gibt, wo du sehen kannst welche reserve du machst und ob du sie löschen willst. Ich sollte Java Script nutzen und ich habe eine KI gefragt, WIE MAN ES MACHEN KANN (nicht, ob er es machen konnte). Ich habe die spanische erklärungen neben den CODE geschrieben aber hier erklÄre ich es ein bisschen knapper zusammengefasst. 
+1. Ich habe ein formular kreiert, das mit ein ID (eine sache,die macht, dass du etwas mit node.js finden kannst), wo du alle Informationen schreiben wirst. (da steht input type, das ist, somit du schreiben kannst). Danach, in node.js.
+    NODE.JS: -const formulario = document.getElementById("formular-reserva");, das sucht das formular mi id= "formular-reserva" und speichert die Daten dauerhaft. 
+             -formulario.addEventListener("submit", function(e) {, das macht, dass wenn node sieht, das jemand submit anfasst, dann führt er die function aus.
+             -nombre: document.getElementById("nombre").value,
+             email: document.getElementById("email").value,
+             fecha: document.getElementById("fecha").value,
+             hora: document.getElementById("hora").value,
+             personas: document.getElementById("personas").value, das guckt, ob alle elemente submittet werden
+             -let reservas = JSON.parse(localStorage.getItem("reservas")) || []; (in generell) das speichert es in der localStorage (eine sache in Google Chrome, wo daten gespeicert werden können, in untersuchen): JSON.parse erstellt eine Art Liste mit dem Text aus dem Formular,
+             LocalStorage speichert die Daten, getItem prüft, ob bereits Reservierungen gespeichert sind, Falls nicht, wird eine leere Liste erstellt: || []
+             -reservas.push(reserva); Fügt die neue Reservierung der Liste hinzu.
+             -localStorage.setItem("reservas", JSON.stringify(reservas)); „local storage.setItem“ speichert die Liste in Chrome.
+             -alert("Deine Reservierung wurde erfolgreich vorgenommen!"); Chrome sagt dir "Deine Reservierung wurde erfolgreich vorgenommen!", „JSON.stringify“ wandelt das Array für Chrome in Text um
+             -formulario.reset(); ist offensichtlich
+
+"2 extra": Das zweite Teil des extra war es ein button zu machen, um deine Reserven zu sehen und sie löschen KÖNNEN, damit habe ich ein ID gemacht (Reservierungen) damit es das node2.js es sieht
+    NODE2.JS: -function mostrarReservas() { -> eine funktion, um die reserven zu zeigen, drinnen ist:
+        -if (reservas.length === 0) {  falls keine Reserven zeigt er "Du hast noch keine Reservierungen."
+            container.textContent = "Du hast noch keine Reservierungen.";
+            return; stoppt es
+        }
+        -reservas.forEach(function(reserva,index) {  Sucht die Reservierung an einer bestimmten Position (index) und führt den Code innerhalb von {} aus.
+        -let tarjeta = document.createElement("div");   Erstellt ein div-Element und speichert es in der Variable tarjeta.
+        -tarjeta.classList.add("reservierung");   Fügt dem div die Klasse reservierung hinzu, damit es mit CSS gestaltet werden kann.
+        -tarjeta.innerHTML = `  
+            <h2>${reserva.nombre}</h2>
+            <p>e-Mail: ${reserva.email}</p>
+            <p>Datum: ${reserva.fecha}</p>
+            <p>Uhrzeit: ${reserva.hora}</p>
+            <p>Personen: ${reserva.personas}</p>
+        `;   Ermöglicht es, den Text dynamisch zu verändern.
+             Diese Schreibweise nennt man Template Literals.
+
+        -container.appendChild(tarjeta);   Fügt die Reservierungsinformationen in einen Container ein. Container ist das div-Element aus misreservas.html und appendChild fügt ein Element in ein anderes ein.
+
+        -let button = document.createElement("button"); kreiert ein button
+        -button.textContent = "Reservierung löschen";   Legt den Text des Buttons fest.
+
+        -button.addEventListener("click", function() {
+            -reservas.splice(index, 1);   Entfernt die Reservierung aus der Liste.
+            -localStorage.setItem("reservas", JSON.stringify(reservas));   Aktualisiert den Local Storage nach dem Löschen der Reservierung.
+            -mostrarReservas();
+            -tarjeta.remove();   Entfernt die Reservierungskarte aus dem Container.
+
+            -if (reservas.length === 0) {   Wenn keine Reservierungen mehr vorhanden sind, wird eine Nachricht angezeigt.
+                container.textContent = "Du hast noch keine Reservierungen.";
+            }
+        });
+
+        -tarjeta.appendChild(button);   Fügt einen Button innerhalb der Reservierungskarte hinzu.
+
+        container.appendChild(tarjeta);   Fügt die Reservierungskarte in den übergeordneten Container ein.
+    });
+
+
+Zweites extra: ich habe das @media gemacht, ich sollte es individuell ändern jede sache (jedes titel, jedes Buchstabe)
+ändern aber auch sollte, wenn es row ist, dann es zu column wird. 
+
+
+Quellen: ich habe hilfe von: 
+        -Chat-GPT benutzt (texte, die ich nicht schreiben  wollte, ich meine diese texte: „Kochen bedeutet nicht nur,
+                Zutaten zu verbinden.
+                Es bedeutet, Erinnerungen zu schaffen.“) und mache fotos
+        -Buch von mein Onkel (HTML und CSS hilfen, un meistens um Fehler zu korrigieren)
+        -Mein Onkel hat mir all das CSS und Java Script beigebracht

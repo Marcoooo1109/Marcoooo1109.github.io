@@ -1,0 +1,533 @@
+@font-face {
+    font-family: "GoogleSans";
+    src: url("../Fonts/static/GoogleSans_17pt-Bold.ttf") format(truetype);
+}
+
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth; /* macht, dass wenn ich zu SEINE GESCICHTE drücke, dann es nicht direkt, sonder smotth geht jajjaj */
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "GoogleSans";
+    color: #24211e;
+    background-color: #f7f5f0;
+}
+
+
+/* HEADER */
+
+.kopf {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 3%;
+
+    background: rgba(198, 159, 60, 0.75);
+    color: white;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    backdrop-filter: blur(12px);/*difuminar*/
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.kopf-marke {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    color: white;
+    text-decoration: none;
+}
+
+.kopf-marke img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin: 0;
+}
+
+
+
+.kopf-name {
+    display: flex;
+    flex-direction: column;
+}
+
+.kopf-name h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.kopf-name span {
+    margin-top: 5px;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+
+.kopf-navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.kopf-navigation a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+
+.kopf-navigation .kopf-button {
+    border: 1px solid white;
+    padding: 9px 15px;
+    transition: 0.3s;
+}
+
+.kopf-navigation .kopf-button:hover {
+    background-color: white;
+    color: #777852;
+}
+
+
+
+/* HERO */
+
+.hero {
+    display: flex;
+    align-items: center;
+    gap: 7%;
+    padding: 65px 5%;
+    min-height: 650px;
+}
+
+.chef-bild {
+    width: 52%;
+    height: 60vw;
+    overflow: hidden;
+    border-radius: 3px;
+}
+
+.chef-bild img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.chef-info {
+    width: 41%;
+    text-align: center;
+}
+
+.kleiner-titel {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #8e7950;
+}
+
+.chef-info h1 {
+    font-size: clamp(35px, 4vw, 65px); /* clamp: das erste ist das minimum, das zweite das lieblings, das dritte das maximum*/
+    line-height: 1.3;
+    margin: 35px 0;
+    font-weight: 600;
+}
+
+.linie {
+    width: 65px;
+    height: 2px;
+    background-color: #a38b51;
+    margin: 30px auto;
+}
+
+.chef-info h2 {
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 4px;
+}
+
+.michelin {
+    margin: 35px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #a38b51;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.stern {
+    font-size: 28px;
+}
+
+.zitat {
+    font-size: 15px;
+    line-height: 2;
+    margin: 40px auto;
+    max-width: 430px;
+    font-style: italic;
+}
+
+.mehr {
+    display: inline-block;
+    text-decoration: none;
+    color: #24211e;
+    padding-bottom: 8px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    transition: 0.3s;
+}
+
+.mehr:hover {
+    color: #a38b51;
+    text-decoration: underline;
+}
+
+
+/* GESCHICHTE */
+
+.geschichte {
+    padding: 110px 10%;
+    background-color: #ebe7de;
+}
+
+.abschnitt-titel span,
+.nummerrr {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #9b824c;
+}
+
+.abschnitt-titel h2 {
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.5;
+    margin: 25px 0 65px;
+}
+
+.geschichte-inhalt {
+    display: flex;
+    align-items: center;
+    gap: 8%;
+}
+
+.geschichte-text {
+    width: 48%;
+}
+
+.geschichte-text p {
+    font-size: 14px;
+    line-height: 2.2;
+    margin-bottom: 30px;
+}
+
+.geschichte-bild {
+    width: 44%;
+    height: 380px;
+}
+
+.geschichte-bild img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/* filosofia*/
+
+.philosophie {
+    padding: 120px 15%;
+    text-align: center;
+    background-color: #24211e;
+    color: #f7f5f0;
+}
+
+.philosophie h2 {
+    font-size: clamp(35px, 5vw, 65px);
+    line-height: 1.6;
+    letter-spacing: 5px;
+    margin: 45px 0;
+}
+
+.philosophie p {
+    max-width: 600px;
+    margin: auto;
+    line-height: 2.2;
+    font-size: 14px;
+    color: #d0c8b9;
+}
+
+
+/* premiossssssss*/
+
+.auszeichnungen {
+    padding: 110px 8%;
+    text-align: center;
+}
+
+.auszeichnungen h2 {
+    font-size: clamp(25px, 3vw, 40px);
+    margin: 35px 0 75px;
+}
+
+.preise {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.preis {
+    padding: 40px 20px;
+    border: 1px solid #d8d2c7;
+    transition: 0.3s;
+}
+
+.preis:hover {
+    transform: translateY(-8px); /* nach oben zu bewegen */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.preis-stern {
+    font-size: 35px;
+    color: #a38b51;
+}
+
+.preis h3 {
+    font-size: 30px;
+    margin: 20px 0;
+}
+
+.preis p {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.preis span:last-child {
+    font-size: 11px;
+    color: #777;
+}
+
+
+.ichweissnichtwieichesnennenkann{
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* FOOTER */
+
+footer {
+    background-color: #24211e;
+    color: #f7f5f0;
+    padding: 30px 5%;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+
+/* ========================= */
+/* DISEÑO PARA MÓVILES       */
+/* ========================= */
+
+@media (max-width: 768px) {
+
+    /* HEADER */
+
+    .kopf {
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: 10px 4%;
+        min-height: auto;
+    }
+
+    .kopf-marke {
+        gap: 10px;
+    }
+
+    .kopf-marke img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .kopf-name h2 {
+        font-size: 19px;
+    }
+
+    .kopf-name span {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .kopf-navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 15px;
+    }
+
+    .kopf-navigation a {
+        font-size: 12px;
+    }
+
+    .kopf-navigation .kopf-button {
+        padding: 6px 10px;
+    }
+
+
+    /* HERO */
+
+    .hero {
+        flex-direction: column;
+        gap: 25px;
+        padding: 30px 5% 45px;
+        min-height: auto;
+    }
+
+    .chef-bild {
+        width: 100%;
+        height: 85vw;
+    }
+
+    .chef-info {
+        width: 100%;
+    }
+
+    .chef-info h1 {
+        font-size: 35px;
+        margin: 20px 0;
+    }
+
+    .chef-info h2 {
+        font-size: 15px;
+        letter-spacing: 3px;
+    }
+
+    .linie {
+        margin: 20px auto;
+    }
+
+    .michelin {
+        margin: 20px 0;
+        gap: 8px;
+        font-size: 10px;
+    }
+
+    .stern {
+        font-size: 22px;
+    }
+
+    .zitat {
+        margin: 20px auto;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+
+    /* GESCHICHTE */
+
+    .geschichte {
+        padding: 55px 6%;
+    }
+
+    .abschnitt-titel h2 {
+        font-size: 28px;
+        margin: 15px 0 30px;
+    }
+
+    .geschichte-inhalt {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .geschichte-text {
+        width: 100%;
+    }
+
+    .geschichte-text p {
+        font-size: 14px;
+        line-height: 1.8;
+        margin-bottom: 15px;
+    }
+
+    .geschichte-bild {
+        width: 100%;
+        height: 60vw;
+    }
+
+
+    /* PHILOSOPHIE */
+
+    .philosophie {
+        padding: 65px 7%;
+    }
+
+    .philosophie h2 {
+        font-size: 30px;
+        letter-spacing: 3px;
+        margin: 25px 0;
+        line-height: 1.4;
+    }
+
+    .philosophie p {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+
+    /* AUSZEICHNUNGEN */
+
+    .auszeichnungen {
+        padding: 55px 6%;
+    }
+
+    .auszeichnungen h2 {
+        font-size: 26px;
+        margin: 20px 0 35px;
+    }
+
+    .preise {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .preis {
+        padding: 25px 15px;
+    }
+
+    .preis h3 {
+        font-size: 25px;
+        margin: 12px 0;
+    }
+
+
+    /* FOOTER */
+
+    footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 15px;
+        padding: 25px 5%;
+    }
+
+}

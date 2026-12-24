@@ -1,0 +1,829 @@
+@font-face {
+    font-family: "GoogleSans";
+    src: url("../Fonts/static/GoogleSans_17pt-Bold.ttf") format(truetype);
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+body {
+    color: rgb(0, 0, 0);
+    background-color: rgb(233, 225, 211);
+
+    font-family: "GoogleSans";
+    text-align: center;
+    font-size: 2vw;
+}
+.kopf {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 3%;
+
+    background: rgba(198, 159, 60, 0.75);
+    color: white;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    backdrop-filter: blur(12px);/*difuminar*/
+    -webkit-backdrop-filter: blur(12px);
+}
+.kopf-marke {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    color: white;
+    text-decoration: none;
+}
+.kopf-marke img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin: 0;
+}
+.kopf-name {
+    display: flex;
+    flex-direction: column;
+}
+.kopf-name h2 {
+    margin: 0;
+    font-size: 23px;
+}
+.kopf-name span {
+    margin-top: 5px;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+.kopf-navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+.kopf-navigation a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+.kopf-navigation .kopf-button {
+    border: 1px solid white;
+    padding: 9px 15px;
+    transition: 0.3s;
+}
+.kopf-navigation .kopf-button:hover {
+    background-color: white;
+    color: #777852;
+}
+.idioma {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.idioma-boton {
+    background: transparent;
+    color: white;
+    border: 1px solid white;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.idioma-boton:hover {
+    background: white;
+    color: #777852;
+}
+.idioma-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 150px;
+    padding: 8px 0;
+    background: #e9e1d3;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    z-index: 1001;
+
+    display: none;
+}
+.kopf-navigation .idioma-menu a {
+    display: block;
+    padding: 10px 16px;
+    color: #29231D;
+    font-size: 14px;
+    text-align: left;
+}
+.kopf-navigation .idioma-menu a:hover {
+    background: #b69a64;
+    color: white;
+}
+.idioma:hover .idioma-menu,
+.idioma:focus-within .idioma-menu,
+.idioma.abierto .idioma-menu {
+    display: block;
+}
+a {
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+}
+.pre{
+    margin-left: -30px;
+}
+img {
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+.intro {
+    width: 100%;
+    height: 78vh;
+    min-height: 500px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-image:
+        linear-gradient(
+            rgba(0, 0, 0, 0.35),
+            rgba(0, 0, 0, 0.45)
+        ),
+        url("../Imagenes/portada.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    color: white;
+    overflow: hidden;
+}
+.intro-contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+.intro-subtitulo {
+    font-size: 13px;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+}
+.intro-contenido h1 {
+    font-family: "GoogleSans";
+    font-size: clamp(45px, 7vw, 100px);
+    font-weight: normal;
+    margin: 0;
+    letter-spacing: 4px;
+}
+.intro-decoracion {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 30px;
+    color: #e4c18a;
+    margin-top: 20px;
+}
+
+.intro-decoracion span {
+    width: 90px;
+    height: 1px;
+    background: #e4c18a;
+}
+
+.intro-frase {
+    font-family: "GoogleSans";
+    font-style: italic;
+    font-size: clamp(16px, 2vw, 25px);
+    letter-spacing: 2px;
+    margin-top: 20px;
+}
+
+.intro-boton {
+    margin-top: 30px;
+    padding: 14px 28px;
+    border: 1px solid white;
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 2px;
+    transition: 0.4s;
+}
+
+.intro-boton span {
+    margin-left: 12px;
+}
+
+.intro-boton:hover {
+    background: white;
+    color: #29231D;
+}
+
+
+
+
+
+
+
+
+
+
+.kontakt {
+    background-color: #29231D;
+    color: white;
+    width: 100%;
+    padding: 4vw 0;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.kontakt h2 {
+    font-size: 2.5vw;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+
+.kontakt-nummern {
+    display: flex;
+    justify-content: center;
+    margin-top: 3vw;
+}
+
+.kontakt-land {
+    width: 33.333333%;
+    border-right: 1px solid #b69a64;
+}
+
+.kontakt-land:last-child {
+    border-right: none;
+}   /* coje el ultimo y le quita el borde de la derecha*/
+
+.kontakt-land h3 {
+    color: #b69a64;
+    font-size: 1vw;
+    letter-spacing: 2px;
+}
+
+.kontakt-land p {
+    font-size: 1.2vw;
+}
+/*nix*/
+
+.nix{
+  background-color: rgb(233, 225, 211);
+  height: 100%;
+  height: 6vw;
+}
+
+
+
+/*^Michelin*/
+
+
+
+.michelin{
+  background-color: rgb(233, 225, 211);
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.michelin h2{
+  margin-left: 6vw;
+  font-family: "GoogleSans";
+  text-align: left;
+}
+
+.michelin p{
+  margin-right: 6vw;
+  font-size: 1.3vw;
+  text-align: right;
+}
+
+.imagen-horno{
+  margin-bottom: 3vw;
+  margin-left: 2vw;
+  max-width: 450px;
+  margin-top: 5vw;
+}
+.imagen-plato{
+  margin-top: 2vw;
+  margin-bottom: 5vw;
+  margin-left: 5vw;
+}
+.placa-michelin{
+  margin-top: 0;
+  margin-left: 5vw;
+}
+.fotoss{
+  display: flex;
+  flex-direction: row;
+}
+
+
+/*Debajjo de el descuento, imagenes, especialidades*/
+.spe {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.imagenes {
+    background-color: rgb(233, 225, 211);
+    margin-top: 0;
+    padding-top: 1px;
+}
+.imagenes h2 {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 20px 0;
+}
+.imagenes33 {
+    width: 90%;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.spezialität {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.spezialität img {
+    width: 100%;
+    margin-bottom: 5px;
+}
+
+.spezialität p {
+    color:gold;
+    font-size: 0.8vw;
+    margin-top: 5px;
+    /*background: rgba(7, 105, 7, 0.75);*/
+    border-radius: 5px;
+}
+
+.imagen1{
+  margin-bottom: 7vw;
+}
+.imagen2{
+  margin-bottom: 4vw;
+  margin-top:3vw;
+}
+
+.imagen3{
+  margin-top:6vw;
+  margin-bottom:1vw
+}
+
+
+
+
+
+/* MENÜS AUF DER STARTSEITE */
+
+.menues-home {
+    background-color: rgb(233, 225, 211);
+    padding: 4vw 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.menue-opcion {
+    width: 75%;
+    display: flex;
+    align-items: flex-start;
+    gap: 2vw;
+    margin-bottom: 4vw;
+}
+
+.menue-opcion img {
+    width: 35%;
+    height: 30vw;
+    object-fit: cover;
+    border-radius: 0;
+    margin: 0;
+}
+
+.menue-texto {
+    flex: 1;
+    text-align: left;
+}
+
+.menue-texto h2 {
+    font-size: 2.8vw;
+    font-weight: normal;
+    margin: 0 0 2vw 0;
+}
+
+.menue-texto h3 {
+    font-size: 1.2vw;
+}
+
+.menue-texto p {
+    font-size: 1vw;
+}
+
+.menue-texto span {
+    font-size: 1vw;
+    cursor: pointer;
+}
+
+/* DIAGONAL */
+
+.menue-opcion:nth-child(1) {
+    margin-left: 8%;
+}
+
+.menue-opcion:nth-child(2) {
+    margin-left: 27%;                   /*macht die diagonaleeeeeeeeee, entschuldigung*/
+}
+
+.menue-opcion:nth-child(3) {
+    margin-left: 45%;
+}
+
+.uno{
+  margin-left: 6vw;
+}
+
+
+.chefs{
+    display: flex;
+    flex-direction: row;
+    background-color: rgb(233, 225, 211);
+}
+.chef-text{
+    display: flex;
+    flex-direction: column;
+    color: black;
+    text-align: right;
+    width: 40;
+    margin-left: 10vw;
+}
+.chef-text a{
+    color: #d3b316;
+}
+
+.chefs img{
+    margin-left: 2vw;
+}
+.chef-text h6{
+    font-size: 1px;
+}
+
+
+.loca{
+    background-color: rgb(233, 225, 211);
+    margin: 0;
+}
+.loca h6{
+    margin-top: 0;
+    color: rgb(194, 145, 0);
+}
+.loca p{
+    margin-bottom: 0;
+    font-size: 1vw;
+    color: rgb(194, 145, 0);
+}
+.loca h2{
+    margin-top: 1vw;
+}
+.loca img{
+    max-width: 800px;
+    max-height: 650px;
+}
+
+footer {
+    background-color: #24211e;
+    color: #f7f5f0;
+    padding: 30px 5%;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+.martin{
+  text-align: left;
+  margin-left: 4vw;
+}
+
+
+
+
+
+/* Aparición al bajar: una sola vez */
+
+.revelar {
+    opacity: 1;
+    transform: translateY(0);
+
+    transition: opacity 1s ease,
+                transform 1.4s ease;
+}
+
+.revelar.pendiente {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+
+
+@media (max-width: 768px) {
+    .revelar.pendiente {
+        opacity: 1;
+    }
+
+    /* HEADER */
+
+    .kopf {
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: 10px 4%;
+        min-height: auto;
+    }
+
+    .kopf-marke {
+        gap: 10px;
+    }
+
+    .kopf-marke img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .kopf-name h2 {
+        font-size: 19px;
+    }
+
+    .kopf-name span {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .kopf-navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 15px;
+    }
+
+    .kopf-navigation a {
+        font-size: 12px;
+    }
+
+    .kopf-navigation .kopf-button {
+        padding: 6px 10px;
+    }
+
+
+    /* PORTADA */
+
+    .intro {
+        height: 65vh;
+        min-height: 380px;
+    }
+
+    .intro-contenido {
+        width: 90%;
+    }
+
+    .intro-subtitulo {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .intro-contenido h1 {
+        font-size: clamp(32px, 8vw, 55px);
+        letter-spacing: 2px;
+    }
+
+    .intro-decoracion {
+        gap: 12px;
+        font-size: 22px;
+    }
+
+    .intro-decoracion span {
+        width: 45px;
+    }
+
+    .intro-frase {
+        font-size: 16px;
+        letter-spacing: 1px;
+    }
+
+    .intro-boton {
+        padding: 12px 20px;
+        font-size: 11px;
+    }
+
+
+    /* CONTACTO */
+
+    .kontakt {
+        padding: 30px 5%;
+    }
+
+    .kontakt h2 {
+        font-size: 25px;
+        letter-spacing: 3px;
+    }
+
+    .kontakt-nummern {
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .kontakt-land {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #b69a64;
+        padding-bottom: 15px;
+    }
+
+    .kontakt-land:last-child {
+        border-bottom: none;
+    }
+
+    .kontakt-land h3 {
+        font-size: 14px;
+    }
+
+    .kontakt-land p {
+        font-size: 14px;
+    }
+
+
+    /* MICHELIN */
+
+    .michelin {
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 5%;
+    }
+
+    .michelin h2,
+    .michelin p {
+        margin: 10px 0;
+        text-align: center;
+    }
+
+    .michelin h2 {
+        font-size: 26px;
+    }
+
+    .michelin p {
+        font-size: 14px;
+    }
+
+    .fotoss {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .imagen-horno,
+    .imagen-plato,
+    .placa-michelin {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        margin: 10px 0;
+    }
+
+
+    /* ESPECIALIDADES */
+
+    .imagenes33 {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .spezialität {
+        width: 100%;
+    }
+
+    .spezialität p {
+        font-size: 14px;
+    }
+
+    .imagen1,
+    .imagen2,
+    .imagen3 {
+        margin: 0;
+    }
+
+
+    /* MENÚS */
+
+    .menues-home {
+        padding: 25px 0;
+    }
+
+    .menue-opcion {
+        width: 90%;
+        flex-direction: column;
+        gap: 15px;
+        margin: 0 auto 30px;
+    }
+
+    .menue-opcion:nth-child(1),
+    .menue-opcion:nth-child(2),
+    .menue-opcion:nth-child(3) {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .menue-opcion img {
+        width: 100%;
+        height: 55vw;
+    }
+
+    .menue-texto h2 {
+        font-size: 25px;
+        margin-bottom: 12px;
+    }
+
+    .menue-texto h3 {
+        font-size: 16px;
+    }
+
+    .menue-texto p,
+    .menue-texto span {
+        font-size: 14px;
+    }
+
+
+    /* CHEF */
+
+    .chefs {
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 5%;
+        gap: 15px;
+    }
+
+    .chef-text {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+    }
+
+    .chef-text h6 {
+        font-size: 12px;
+    }
+
+    .chefs img {
+        width: 100%;
+        height: auto;
+        margin: 0;
+    }
+
+
+    /* LOCALIZACIÓN */
+
+    .loca {
+        padding: 20px 5%;
+    }
+
+    .loca p {
+        font-size: 14px;
+    }
+
+    .loca h2 {
+        font-size: 26px;
+    }
+
+    .loca img {
+        width: 100%;
+        height: auto;
+    }
+
+
+    /* FOOTER */
+
+    footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 15px;
+        padding: 25px 5%;
+    }
+
+    .martin {
+        margin: 0;
+        text-align: center;
+    }
+
+}

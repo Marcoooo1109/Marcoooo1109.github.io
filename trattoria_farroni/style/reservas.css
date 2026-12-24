@@ -1,0 +1,510 @@
+@font-face {
+    font-family: "GoogleSans";
+    src: url("../Fonts/static/GoogleSans_17pt-Bold.ttf") format(truetype);
+}
+
+* { /*Ajusta todo el espacio*/
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: rgb(233, 225, 211);
+    color: #ffffff;
+    font-family: "GoogleSans";
+}
+.kopf {
+    width: 100%;
+    max-height: 100px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 3%;
+
+    background: rgba(198, 159, 60, 0.75);
+    color: white;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    backdrop-filter: blur(12px);/*difuminar*/
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.kopf-marke {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    color: white;
+    text-decoration: none;
+}
+
+.kopf-marke img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin: 0;
+}
+
+
+
+.kopf-name {
+    display: flex;
+    flex-direction: column;
+}
+
+.kopf-name h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.kopf-name span {
+    margin-top: 5px;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+
+.kopf-navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.kopf-navigation a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+
+.kopf-navigation .kopf-button {
+    border: 1px solid white;
+    padding: 9px 15px;
+    transition: 0.3s;
+}
+
+.kopf-navigation .kopf-button:hover {
+    background-color: white;
+    color: #777852;
+}
+
+
+
+
+a {
+    color: rgb(212, 180, 0);
+    text-decoration: none;
+}
+
+img {
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+.zuruck {
+    text-decoration: none;
+    color: gold;
+}
+.reservierungsbereich {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); /* links kleiner als rechts */
+    align-items: start;
+    gap: 5vw;
+    min-height: 70vh;
+
+    width: 90%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 5vw;
+
+    color: #38271d;
+    box-sizing: border-box;
+}
+.reserva-etiqueta {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #99794c;
+}
+
+.reserva-info h2 {
+    font-size: clamp(32px, 3.5vw, 55px);
+    font-weight: normal;
+    line-height: 1.1;
+    margin: 18px 0;
+}
+
+.reserva-info h2 em {
+    color: #99794c;
+}
+
+.reserva-info p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.info-dato {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid #c5b9a6;
+    padding: 18px 0;
+}
+
+.info-dato span {
+    color: #99794c;
+}
+
+.info-dato strong {
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.info-dato p {
+    margin: 5px 0 0;
+}
+
+.reserva-info img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 20px;
+    border-radius: 0;
+}
+
+.formular-bereich {
+    width: 100%;
+    max-height: none;
+    padding: clamp(22px, 3vw, 45px);
+    box-sizing: border-box;
+    background: #f3eee5;
+    border: 1px solid #c5b9a6;
+    text-align: left;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+
+}
+
+.formular-bereich h1 {
+    font-family: "GoogleSans";
+    font-size: clamp(26px, 2.5vw, 38px);
+    font-weight: normal;
+    line-height: 1.2;
+    margin: 12px 0;
+}
+
+.formular-hinweis {
+    font-size: 12px;
+    color: #756b60;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #c5b9a6;
+}
+
+.formular {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 22px;
+}
+
+.zwei-spalten {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); 
+    gap: 15px;
+    margin-bottom: 8px;
+}
+
+.zwei-spalten  div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.formular label {
+    margin-top: 1.5vw;
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.formular input,
+.formular select,
+.formular textarea{
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 0 12px;
+
+    border: 1px solid #c5b9a6;
+    border-radius: 0;
+    background: transparent;
+    color: #38271d;
+    font-family: inherit;
+    font-size: 13px;
+}
+.formular input,
+.formular select{
+    height: 2.5vw;
+}
+
+.formular input:focus,
+.formular select:focus {
+    outline: 1px solid #99794c;
+    border-color: #99794c;
+}
+
+
+
+.meine-reserven {
+    display: block;
+    margin-top: 18px;
+    color: black;
+    text-align: center;
+    font-size: 12px;
+}
+
+.formular button {
+    display: flex;
+    justify-content: center;
+    align-self: center;
+
+    width: 30%;
+    margin-top: 12px;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background-color: rgb(177, 141, 10);
+    color: rgb(35, 0, 0);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.formular button:hover {
+    background-color: rgb(255, 187, 0);
+    transform: translateY(-2px);
+}
+
+
+.meine-reserven {
+    display: block;
+    margin-top: 22px;
+    text-align: center;
+    color: #210000;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.meine-reserven:hover {
+    text-decoration: underline;
+}
+
+.reserva-intro {
+    background-color: #24211e;
+    color: #f7f5f0;
+    padding: 70px 20px;
+    text-align: center;
+}
+
+.reserva-intro span {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #d4b483;
+}
+
+.reserva-intro h1 {
+    font-size: clamp(40px, 5vw, 75px);
+    font-weight: normal;
+    margin: 20px 0;
+}
+
+.reserva-intro h2{
+    font-size: clamp(40px, 5vw, 75px);
+    font-weight: normal;
+    margin: 20px 0;
+    color: #e7ca5e;
+    font-style: italic;
+    font-family: "GoogleSans";
+}
+
+.reserva-intro p {
+    font-size: 16px;
+    margin: 0;
+}
+footer {
+    background-color: #24211e;
+    color: #f7f5f0;
+    padding: 30px 5%;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+@media (max-width: 768px) {
+
+    /* HEADER */
+
+    .kopf {
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        max-height: none;
+        min-height: auto;
+        padding: 10px 4%;
+    }
+
+    .kopf-marke {
+        gap: 10px;
+    }
+
+    .kopf-marke img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .kopf-name h2 {
+        font-size: 19px;
+    }
+
+    .kopf-name span {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .kopf-navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 15px;
+    }
+
+    .kopf-navigation a {
+        font-size: 12px;
+    }
+
+    .kopf-navigation .kopf-button {
+        padding: 6px 10px;
+    }
+
+
+    /* INTRODUCCIÓN */
+
+    .reserva-intro {
+        padding: 40px 5%;
+    }
+
+    .reserva-intro span {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .reserva-intro h1,
+    .reserva-intro h2 {
+        font-size: 32px;
+        margin: 12px 0;
+    }
+
+    .reserva-intro p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+
+    /* DISTRIBUCIÓN GENERAL */
+
+    .reservierungsbereich {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        padding: 25px 5%;
+        gap: 25px;
+        min-height: auto;
+    }
+
+
+    /* INFORMACIÓN DE LA RESERVA */
+
+    .reserva-info h2 {
+        font-size: 30px;
+        margin: 12px 0;
+    }
+
+    .reserva-info p {
+        font-size: 14px;
+    }
+
+    .info-dato {
+        padding: 12px 0;
+        gap: 10px;
+    }
+
+    .reserva-info img {
+        margin-top: 12px;
+    }
+
+
+    /* FORMULARIO */
+
+    .formular-bereich {
+        width: 100%;
+        padding: 22px 18px;
+    }
+
+    .formular-bereich h1 {
+        font-size: 26px;
+    }
+
+    .formular {
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .zwei-spalten {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-bottom: 0;
+    }
+
+    .formular label {
+        margin-top: 5px;
+        font-size: 13px;
+    }
+
+    .formular input,
+    .formular select,
+    .formular textarea {
+        width: 100%;
+        font-size: 16px;
+    }
+
+    .formular input,
+    .formular select {
+        height: 44px;
+    }
+
+    .formular button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+    }
+
+    .meine-reserven {
+        margin-top: 15px;
+    }
+
+
+    /* FOOTER */
+
+    footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+        padding: 20px 5%;
+    }
+
+}

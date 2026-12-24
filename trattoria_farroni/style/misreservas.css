@@ -1,0 +1,466 @@
+@font-face {
+    font-family: "GoogleSans";
+    src: url("../Fonts/static/GoogleSans_17pt-Bold.ttf") format(truetype);
+}
+
+
+* { /*Ajusta todo el espacio*/
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: rgb(233, 225, 211);
+    color: #000000;
+    font-family: "GoogleSans";
+}
+.kopf {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 3%;
+
+    background: rgba(198, 159, 60, 0.75);
+    color: white;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    backdrop-filter: blur(12px);/*difuminar*/
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.kopf-marke {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    color: white;
+    text-decoration: none;
+}
+
+.kopf-marke img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin: 0;
+}
+
+
+
+.kopf-name {
+    display: flex;
+    flex-direction: column;
+}
+
+.kopf-name h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.kopf-name span {
+    margin-top: 5px;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+
+.kopf-navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.kopf-navigation a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+
+.kopf-navigation .kopf-button {
+    border: 1px solid white;
+    padding: 9px 15px;
+    transition: 0.3s;
+}
+
+.kopf-navigation .kopf-button:hover {
+    background-color: white;
+    color: #777852;
+}
+
+
+
+
+.keine-reservierungen {
+    width: 88%;
+    max-width: 650px;
+
+    margin: 90px auto; /* centra la tarjeta y la separa de arriba */
+    padding: 55px 35px;
+
+    background: #f3eee5;
+    color: black;
+
+    border: 1px solid rgba(212, 180, 0, 0.5);
+    border-radius: 12px;
+
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+.keine-logo {
+    color: rgb(148, 126, 0);
+    font-size: 12px;
+    letter-spacing: 5px;
+}
+
+.keine-reservierungen h2 {
+    font-size: 25px;
+    font-weight: normal;
+    margin-top: 30px;
+}
+
+.keine-reservierungen p {
+    font-size: 13px;
+    line-height: 1.8; /* aumenta el espacio entre lineas */
+    color: #000000;
+    margin: 20px 0 30px;
+}
+
+.keine-reservierungen a {
+    display: inline-block; /* permite darle forma de boton al enlace */
+    text-decoration: none;
+    border: 1px solid rgb(150, 127, 0);
+    padding: 13px 22px;
+
+    color: rgb(154, 130, 0);
+    font-size: 12px;
+    letter-spacing: 1px;
+
+    transition: 0.3s;
+}
+
+.keine-reservierungen a:hover {
+    background: rgb(157, 134, 0);
+    color: #173c2c;
+}
+
+
+.reservierung {
+    width: 88%; /* ocupa el 88% del ancho disponible */
+    max-width: 750px; /* su tamaño maximo será 750px */
+
+    margin: 35px auto; /* separacion vertical y centrado horizontal */
+    padding: 35px; /* espacio entre el contenido y los bordes */
+
+    background: #f3eee5; /* fondo verde oscuro */
+    color: black; /* texto blanco */
+
+    border: 1px solid rgba(212, 180, 0, 0.5); /* borde dorado */
+    border-radius: 12px; /* esquinas redondeadas */
+
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* sombra de la tarjeta */
+
+    text-align: left; /* alinea el texto a la izquierda */
+}
+.karten-kopf {
+    display: flex; /* coloca los elementos en una fila */
+    justify-content: space-between; /* uno a cada extremo */
+    align-items: center; /* los centra verticalmente */
+
+    padding-bottom: 20px; /* espacio debajo de la cabecera */
+    border-bottom: 1px solid rgba(255,255,255,0.25); /* linea separadora */
+}
+
+.karten-logo {
+    color: rgb(150, 127, 0);
+    font-size: 11px;
+    letter-spacing: 3px; /* separacion entre letras */
+}
+
+.karten-kopf h2 {
+    font-size: 25px;
+    font-weight: normal; /* quita la negrita */
+    margin: 10px 0 0; /* margen superior */
+}
+
+.reservierungsnummer {
+    color: rgb(153, 130, 0);
+    font-size: 13px;
+}
+
+.karten-inhalt {
+    display: grid; /* activa CSS Grid */
+    grid-template-columns: 1fr 1fr; /* crea dos columnas iguales */
+    gap: 25px; /* separacion entre los elementos */
+
+    padding: 25px 0; /* espacio arriba y abajo */
+}
+
+.karten-inhalt span {
+    color: #a18902;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.karten-inhalt p {
+    font-size: 14px;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere; /* permite partir textos largos */
+}
+
+/* SEPARACIÓN DEL MENÚ Y EL PRECIO */
+
+.karten-menu,
+.karten-preis {
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 15px;
+}
+
+.karten-fuss {
+    border-top: 1px solid rgba(255,255,255,0.25); /* linea superior */
+    padding-top: 15px;
+}
+
+.reservierungsstatus {
+    color: #e6c994;
+    font-size: 12px;
+}
+
+
+.reservierung button {
+    background-color: #b33a3a;
+    color: black;
+
+    border: none; /* elimina el borde predeterminado */
+    border-radius: 6px;
+
+    padding: 12px 18px; /* espacio interior */
+    margin-top: 10px;
+
+    font-family: inherit; /* utiliza la fuente del body */
+    font-size: 12px;
+
+    cursor: pointer; /* muestra la mano al pasar por encima */
+    transition: 0.3s; /* suaviza los cambios */
+}
+
+.reservierung button:hover {
+    background-color: #8c2727;
+    transform: translateY(-2px); /* sube un pokillo el botón */
+}
+
+.formular-bearbeiten {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.formular-bearbeiten label {
+    font-size: 13px;
+    grid-column: span 2;
+}
+
+.formular-bearbeiten input,
+.formular-bearbeiten select {
+    grid-column: span 2;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    font-family: inherit;
+    border: 1px solid #c5b9a6;
+}
+
+.formular-bearbeiten button {
+    margin-top: 15px;
+}
+
+.formular-bearbeiten .abbrechen {
+    background-color: #777852;
+}
+
+.karten-botones{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 7vw;
+}
+
+
+
+/* ========================= */
+/* DISEÑO PARA MÓVILES       */
+/* ========================= */
+
+@media (max-width: 768px) {
+
+    /* HEADER */
+
+    .kopf {
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        min-height: auto;
+        padding: 10px 4%;
+    }
+
+    .kopf-marke {
+        gap: 10px;
+    }
+
+    .kopf-marke img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .kopf-name h2 {
+        font-size: 19px;
+    }
+
+    .kopf-name span {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .kopf-navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 15px;
+    }
+
+    .kopf-navigation a {
+        font-size: 12px;
+    }
+
+    .kopf-navigation .kopf-button {
+        padding: 6px 10px;
+    }
+
+
+    /* CUANDO NO HAY RESERVAS */
+
+    .keine-reservierungen {
+        width: 90%;
+        margin: 40px auto;
+        padding: 30px 18px;
+    }
+
+    .keine-logo {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .keine-reservierungen h2 {
+        font-size: 21px;
+        margin-top: 20px;
+    }
+
+    .keine-reservierungen p {
+        font-size: 13px;
+        margin: 15px 0 20px;
+    }
+
+    .keine-reservierungen a {
+        padding: 11px 16px;
+    }
+
+
+    /* TARJETA DE RESERVA */
+
+    .reservierung {
+        width: 90%;
+        margin: 25px auto;
+        padding: 20px 15px;
+    }
+
+    .karten-kopf {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 15px;
+    }
+
+    .karten-kopf h2 {
+        font-size: 21px;
+    }
+
+    .karten-logo {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .reservierungsnummer {
+        font-size: 11px;
+    }
+
+    .karten-inhalt {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px 10px;
+        padding: 20px 0;
+    }
+
+    .karten-inhalt span {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .karten-inhalt p {
+        font-size: 13px;
+    }
+
+
+    /* BOTONES DE LA TARJETA */
+
+    .karten-botones {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .reservierung button {
+        font-size: 12px;
+        padding: 10px 14px;
+    }
+
+
+    /* FORMULARIO DE EDICIÓN */
+
+    .formular-bearbeiten {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .formular-bearbeiten label,
+    .formular-bearbeiten input,
+    .formular-bearbeiten select {
+        grid-column: span 1;
+    }
+
+    .formular-bearbeiten input,
+    .formular-bearbeiten select {
+        width: 100%;
+        font-size: 16px;
+    }
+
+
+    /* FOOTER */
+
+    footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+        padding: 20px 5%;
+    }
+
+}

@@ -1,0 +1,294 @@
+@font-face {
+    font-family: "GoogleSans";
+    src: url("../Fonts/static/GoogleSans_17pt-Bold.ttf") format(truetype);
+}
+
+body {
+  color: #000000;
+  background-image: url("../Imagenes/fondo.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  font-family: "GoogleSans";
+  text-align: center;
+  font-size: 2vw;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.kopf {
+    width: 100%;
+    min-height: 100px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 3%;
+
+    background: rgba(198, 159, 60, 0.75);
+    color: white;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    backdrop-filter: blur(12px);/*difuminar*/
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.kopf-marke {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    color: white;
+    text-decoration: none;
+}
+
+.kopf-marke img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin: 0;
+}
+
+
+
+.kopf-name {
+    display: flex;
+    flex-direction: column;
+}
+
+.kopf-name h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.kopf-name span {
+    margin-top: 5px;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+
+.kopf-navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.kopf-navigation a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+
+.kopf-navigation .kopf-button {
+    border: 1px solid white;
+    padding: 9px 15px;
+    transition: 0.3s;
+}
+
+.kopf-navigation .kopf-button:hover {
+    background-color: white;
+    color: #777852;
+}
+
+
+
+
+.premios {
+    background-color: white;
+    width: 95%;
+    margin: auto;
+}
+
+.premios-superior {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+}
+
+.imagen-premios {
+    width: 65%;
+    height: 35vw;
+    object-fit: cover;
+    border-radius: 5px;
+    margin: 0;
+}
+
+.premios-titulo {
+    flex: 1;
+    padding: 2vw;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.premios-titulo h1 {
+    font-size: 2.5vw;
+}
+
+.premios-titulo p {
+    font-size: 1vw;
+}
+
+.premios-jahre {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /*macht eine tabellle*/
+    gap: 2vw;
+    padding: 3vw 5vw;
+    text-align: left;
+}
+
+.jahr h3 {
+    color: #777852;
+    font-size: 1.5vw;
+    font-weight: normal;
+    margin-bottom: 5px;
+}
+
+.jahr p {
+    font-size: 1.1vw;
+    margin: 0;
+}
+
+.jahr span {
+    font-size: 0.8vw;
+}
+footer {
+    background-color: #24211e;
+    box-sizing: border-box;
+    color: #f7f5f0;
+    padding: 30px 5%;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    width: 100%;
+    margin:auto;
+}
+
+
+@media (max-width: 768px) {
+
+    /* CABECERA */
+    .kopf {
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: 10px 3%;
+        min-height: auto;
+    }
+
+    .kopf-marke {
+        gap: 10px;
+    }
+
+    .kopf-marke img {
+        width: 65px;
+        height: 65px;
+    }
+
+    .kopf-name h2 {
+        font-size: 19px;
+    }
+
+    .kopf-name span {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .kopf-navigation {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .kopf-navigation a {
+        font-size: 12px;
+    }
+
+    .kopf-navigation .kopf-button {
+        padding: 7px 10px;
+    }
+
+    /* FONDO */
+    body {
+        background-attachment: scroll;
+    }
+
+    /* PREMIOS */
+    .premios {
+        width: 92%;
+    }
+
+    .premios-superior {
+        flex-direction: column;
+    }
+
+    .imagen-premios {
+        width: 100%;
+        height: 55vw;
+        margin: 0;
+    }
+
+    .premios-titulo {
+        padding: 20px;
+        text-align: left;
+    }
+
+    .premios-titulo h1 {
+        font-size: 26px;
+        margin: 0 0 10px;
+    }
+
+    .premios-titulo p {
+        font-size: 16px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* LISTA DE PREMIOS */
+    .premios-jahre {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .jahr h3 {
+        font-size: 20px;
+        margin: 0 0 5px;
+    }
+
+    .jahr p {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .jahr span {
+        font-size: 12px;
+    }
+
+    /* FOOTER */
+    footer {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 20px 5%;
+        letter-spacing: 1px;
+    }
+}

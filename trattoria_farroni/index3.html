@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <script src="https://cdn.weglot.com/weglot.min.js"></script>
+        <script>
+            Weglot.initialize({
+                api_key: 'TU_API_KEY',
+                hide_switcher: true
+            });
+        </script>
+
+        <script src="nodes/index.js" defer></script>
+        <link rel="stylesheet" href="style/style3.css">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+        <title>Menús | Trattoria Farroni</title>
+    </head>
+
+    <body>
+        <header class="kopf">
+            <a class="kopf-marke" href="index.html">
+                <img src="Imagenes/logo.png" alt="Farroni Logo">
+                <div class="kopf-name">
+                    <h2>Trattoria Farroni</h2>
+                    <span>DA 1789</span>
+                </div>
+            </a>
+
+            <nav class="kopf-navigation">
+                <a href="index4.html">Historia</a>
+                <a href="index5.html">Premios</a>
+                <a href="chef.html">Chef</a>
+                <a href="reservas.html" class="kopf-button">Reservar</a>
+                <a href="misreservas.html" class="kopf-button">Mis reservas</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="cabecera-menu">
+                <span class="etiqueta">TRATTORIA FARRONI · ROMA</span>
+                <h1>Nuestros menús</h1>
+                <div class="ornamento">o</div>
+
+                <nav class="navegacion-menu">
+                    <a href="#p1">Degustación</a>
+                    <a href="#p2">A la carta</a>
+                    <a href="#p3">Menú del chef</a>
+                </nav>
+            </section>
+
+            <section id="p1" class="menu">
+                <div class="imagen-menu">
+                    <img src="Imagenes/degustazione.png"
+                        alt="Creación del menú degustación">
+                </div>
+
+                <div class="text-menu">
+                    <span class="etiqueta">01 · EXPERIENCIA</span>
+                    <h2>Menu degustazione</h2>
+                    <p class="subtitulo-menu">Un viaje culinario por Italia</p>
+
+                    <div class="pases">
+                        <div class="pase">
+                            <span class="tipo-pase">01 · APERITIVO</span>
+                            <h3>Pizza líquida</h3>
+                            <p>Tomate, mozzarella y albahaca.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">02 · PRIMO</span>
+                            <h3>Lasaña de la casa</h3>
+                            <p>Pasta fresca, ragú tradicional y bechamel tostada.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">03 · SECONDO</span>
+                            <h3>Ossobuco milanés</h3>
+                            <p>Patatas parmentier, gremolata y jugo de cocción.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">04 · DOLCE</span>
+                            <h3>Tiramisú de parmesano</h3>
+                            <p>Mascarpone, café y Parmigiano Reggiano.</p>
+                        </div>
+                    </div>
+
+                    <div class="precio-menu">
+                        <strong>185 €</strong>
+                        <span>por persona</span>
+                        <p>Incluye vino de la casa</p>
+                    </div>
+
+                    <a href="reservas.html?menu=Menú degustación" class="boton-menu">Reservar experiencia</a>
+                </div>
+            </section>
+
+            <section id="p2" class="menu">
+                <div class="imagen-menu">
+                    <img src="Imagenes/alacarte.png"
+                        alt="Plato de la carta italiana">
+                </div>
+
+                <div class="text-menu">
+                    <span class="etiqueta">02 · NUESTRA COCINA</span>
+                    <h2>Menu à la carte</h2>
+                    <p class="subtitulo-menu">La tradición italiana, a tu elección</p>
+
+                    <p class="descripcion-menu">
+                        Una selección de nuestros clásicos italianos,
+                        elaborados con productos de temporada y la
+                        esencia de la cocina Farroni.
+                    </p>
+
+                    <div class="categorias-carta">
+                        <button class="categoria" data-categoria="antipasti">Antipasti</button>
+                        <button class="categoria" data-categoria="primi">Primi piatti</button>
+                        <button class="categoria" data-categoria="pesce">Pesce</button>
+                        <button class="categoria" data-categoria="carne">Carne</button>
+                        <button class="categoria" data-categoria="dolci">Dolci</button>
+                    </div>
+
+                    <div class="platos-carta" id="antipasti">
+                        <div class="plato-carta">
+                            <h3>Burrata con pomodorini</h3>
+                            <p>Burrata fresca con tomates cherry y albahaca.</p>
+                            <span>18,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Carpaccio di manzo</h3>
+                            <p>Carpaccio de ternera con parmesano y rúcula.</p>
+                            <span>22,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Bruschetta al tartufo</h3>
+                            <p>Pan tostado con crema de trufa y aceite de oliva.</p>
+                            <span>16,00 €</span>
+                        </div>
+                    </div>
+
+                    <div class="platos-carta" id="primi">
+                        <div class="plato-carta">
+                            <h3>Risotto ai funghi</h3>
+                            <p>Risotto cremoso con setas y parmesano.</p>
+                            <span>24,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Tagliatelle al tartufo</h3>
+                            <p>Pasta fresca con trufa negra.</p>
+                            <span>29,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Lasagne alla bolognese</h3>
+                            <p>Lasaña tradicional de la casa.</p>
+                            <span>21,00 €</span>
+                        </div>
+                    </div>
+
+                    <div class="platos-carta" id="pesce">
+                        <div class="plato-carta">
+                            <h3>Branzino al forno</h3>
+                            <p>Lubina al horno con hierbas aromáticas.</p>
+                            <span>32,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Risotto ai frutti di mare</h3>
+                            <p>Risotto con marisco fresco.</p>
+                            <span>28,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Orata alla griglia</h3>
+                            <p>Dorada a la parrilla con verduras.</p>
+                            <span>30,00 €</span>
+                        </div>
+                    </div>
+
+                    <div class="platos-carta" id="carne">
+                        <div class="plato-carta">
+                            <h3>Filetto di manzo</h3>
+                            <p>Solomillo de ternera con salsa de la casa.</p>
+                            <span>38,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Saltimbocca alla romana</h3>
+                            <p>Ternera con jamón y salvia.</p>
+                            <span>29,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Ossobuco alla milanese</h3>
+                            <p>Ossobuco con risotto al azafrán.</p>
+                            <span>34,00 €</span>
+                        </div>
+                    </div>
+
+                    <div class="platos-carta" id="dolci">
+                        <div class="plato-carta">
+                            <h3>Tiramisù</h3>
+                            <p>Mascarpone, café y cacao.</p>
+                            <span>12,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Panna cotta</h3>
+                            <p>Crema italiana con frutos rojos.</p>
+                            <span>11,00 €</span>
+                        </div>
+
+                        <div class="plato-carta">
+                            <h3>Cannoli siciliani</h3>
+                            <p>Barquillos rellenos de ricotta.</p>
+                            <span>10,00 €</span>
+                        </div>
+                    </div>
+
+                    <div class="precio-menu">
+                        <p>Precio según los platos elegidos</p>
+                    </div>
+
+                    <a href="reservas.html?menu=Menú a la carta" class="boton-menu">Reservar mesa</a>
+                </div>
+            </section>
+
+            <section id="p3" class="menu">
+                <div class="imagen-menu">
+                    <img src="Imagenes/chef.png"
+                        alt="Creación exclusiva del chef">
+                </div>
+
+                <div class="text-menu">
+                    <span class="etiqueta">03 · MENÚ DE AUTOR</span>
+                    <h2>Menù dello Chef</h2>
+                    <p class="subtitulo-menu">La firma de nuestro chef</p>
+
+                    <div class="pases">
+                        <div class="pase">
+                            <span class="tipo-pase">01 · BENVENUTO</span>
+                            <h3>Cannolo salado</h3>
+                            <p>Ricotta fresca y pistacho de Sicilia.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">02 · ANTIPASTO</span>
+                            <h3>Alcachofa asada</h3>
+                            <p>Crema de pecorino y aceite de oliva.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">03 · PRIMO</span>
+                            <h3>Tagliolini al tartufo</h3>
+                            <p>Pasta fresca, mantequilla y trufa negra.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">04 · PESCE</span>
+                            <h3>Rombo</h3>
+                            <p>Mantequilla avellana y alcaparras.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">05 · CARNE</span>
+                            <h3>Piccione</h3>
+                            <p>Pichón, cerezas y jugo reducido.</p>
+                        </div>
+
+                        <div class="pase">
+                            <span class="tipo-pase">06 · DOLCE</span>
+                            <h3>Cioccolato</h3>
+                            <p>Chocolate, avellana y aceite de oliva.</p>
+                        </div>
+                    </div>
+
+                    <div class="precio-menu">
+                        <strong>245 €</strong>
+                        <span>por persona</span>
+                        <p>Selección de temporada</p>
+                    </div>
+
+                    <a href="reservas.html?menu=Menú del chef" class="boton-menu">Reservar experiencia</a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <span>RISTORANTE FARRONI</span>
+            <span>DA 1789 · ROMA</span>
+            <span>LA PASSIONE NON HA TEMPO.</span>
+        </footer>
+    </body>
+</html>

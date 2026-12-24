@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <script src="nodes/node.js" defer></script>
+        <link rel="stylesheet" href="style/reservas.css">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+        <title>Reserva</title>
+        <script type="text/javascript" src="https://cdn.weglot.com/weglot.min.js"></script>
+        <script>
+            Weglot.initialize({
+                api_key: 'wg_fb642ac2598543d5e7efee16a4408eec3',
+                hide_switcher: true
+            });
+        </script>
+    </head>
+
+    <body>
+
+        <header class="kopf">
+            <a class="kopf-marke" href="index.html">
+                <img src="Imagenes/logo.png" alt="Farroni Logo">
+                <div class="kopf-name">
+                    <h2>Trattoria Farroni</h2>
+                    <span>DA 1789</span>
+                </div>
+            </a>
+            <nav class="kopf-navigation">
+                <a href="index3.html">Menú</a>
+                <a href="index4.html">Historia</a>
+                <a href="index5.html">Premios</a>
+                <a href="chef.html">Chef</a>
+            </nav>
+        </header>
+
+        <section class="reserva-intro">
+            <span>TRATTORIA FARRONI · DA 1789</span>
+            <h1>Una mesa</h1>
+            <h2>Una experiencia</h2>
+            <p>– Todo empieza aquí –</p>
+        </section>
+
+        <main class="reservierungsbereich">
+
+            <section class="reserva-info">
+                <span class="reserva-etiqueta">RESERVE SU MESA</span>
+
+                <h2>Es un placer para nosotros,<br><!--cursiva--><em>recibirle.</em></h2>
+
+                <div class="info-dato">
+                    <div>
+                        <strong>ALMUERZO</strong>
+                        <p>12:00 – 17:00 h</p>
+                    </div>
+                </div>
+
+                <div class="info-dato">
+                    <div>
+                        <strong>CENA</strong>
+                        <p>19:00 – 23:00 h</p>
+                    </div>
+                </div>
+
+                <div class="info-dato">
+                    <div>
+                        <strong>UBICACIÓN</strong>
+                        <p>Roma - Italia</p>
+                    </div>
+                </div>
+
+                <img src="Imagenes/restaurante2.png" alt="Trattoria Farroni">
+            </section>
+
+            <section class="formular-bereich">
+                <p class="reserva-etiqueta">SOLICITUD DE RESERVA</p>
+                <h1>Reserve su mesa</h1>
+
+                <form class="formular" id="formular-reserva">
+
+                    <div class="zwei-spalten">
+                        <div>
+                            <label for="nombre">Nombre</label>
+                            <input type="text" id="nombre" required>
+                        </div>
+                        <div>
+                            <label for="email">Correo electrónico</label>
+                            <input type="email" id="email" required>
+                        </div>
+                    </div>
+
+                    <div class="zwei-spalten">
+                        <div>
+                            <label for="telefon">Número de teléfono</label>
+                            <input type="tel" id="telefon" required>
+                        </div>
+                        <div>
+                            <label for="personas">Número de comensales</label>
+                            <input type="number" id="personas" min="1" max="20" required>
+                        </div>
+                    </div>
+
+                    <div class="zwei-spalten">
+                        <div>
+                            <label for="fecha">Fecha</label>
+                            <input type="date" id="fecha" required>
+                        </div>
+                        <div>
+                            <label for="hora">Hora</label>
+                            <select id="hora" required>
+                                <option value="" disabled selected>Seleccione la hora</option>
+                                <option>12:00</option>
+                                <option>13:00</option>
+                                <option>14:00</option>
+                                <option>15:00</option>
+                                <option>16:00</option>
+                                <option>19:00</option>
+                                <option>20:00</option>
+                                <option>21:00</option>
+                                <option>22:00</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label for="menu">Seleccionar menú</label>
+                    <select id="menu" required>
+                        <option value="" disabled selected>Seleccione un menú</option>
+                        <option value="Menú degustación" data-preis="185 € por persona">
+                            Menù Degustazione – desde 185 €
+                        </option>
+                        <option value="Menú a la carta" data-preis="168 € por persona">
+                            Menù à la Carte – desde 168 €
+                        </option>
+                        <option value="Menú del chef" data-preis="245 € por persona">
+                            Menù dello Chef – desde 245 €
+                        </option>
+                    </select>
+
+                    <label for="extras"> Notas para nuestro equipo de cocina <em>(opcional)</em> </label>
+                    <textarea name="notes" rows="6.7" placeholder="Algo que deberíamos saber...." maxlength="500"></textarea>
+
+                    <button type="submit">RESERVAR MESA →</button>
+                </form>
+
+                <a class="meine-reserven" href="misreservas.html">
+                    Ver mis reservas
+                </a>
+            </section>
+
+        </main>
+        <footer>
+            <span>RISTORANTE FARRONI</span>
+            <span>DA 1789 · ROMA</span>
+            <span>LA PASSIONE NON HA TEMPO.</span>
+        </footer>
+    </body>
+</html>
