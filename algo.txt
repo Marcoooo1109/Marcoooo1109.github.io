@@ -1,0 +1,10 @@
+dir /directorio
+
+
+
+cd /cambiar de directorio
+
+
+git add .
+git commit -m "añadir pagina de trattoria"
+git push
