@@ -8,8 +8,7 @@
 }
 
 html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 130px;
+    scroll-behavior: smooth; /* macht, dass wenn ich zu SEINE GESCICHTE drücke, dann es nicht direkt, sonder smotth geht jajjaj */
 }
 
 body {
