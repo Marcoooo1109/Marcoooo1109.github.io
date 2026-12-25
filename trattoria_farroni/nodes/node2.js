@@ -153,7 +153,15 @@ function mostrarReservas() { //funcion para mostrar las reservas
                 localStorage.setItem("reservas", JSON.stringify(reservas));
                 mostrarReservas();
             });
-            formulario.querySelector(".abbrechen").addEventListener("click", function() {
+            formulario.querySelector(".abbrechen").addEventListener("click", async function() {
+                try {
+                    await enviarCorreoModificar(reserva);
+                        console.log("Correo enviado correctamente");
+                    } catch (error) {
+                        console.error("Error al enviar el correo:", error);
+                        alert("No se pudo enviar la reserva. Inténtalo de nuevo.");
+                        return;
+                }
                 mostrarReservas();
             });
         });
@@ -168,3 +176,22 @@ function mostrarReservas() { //funcion para mostrar las reservas
     });
 }
 mostrarReservas();
+
+async function enviarCorreoModificar(reserva) {
+
+    await emailjs.send(
+        "service_qw8v7lg",
+        "template_m4smj6u",
+        {
+            nombre: reserva.nombre,
+            email: reserva.email,
+            telefono: reserva.telefono,
+            fecha: reserva.fecha,
+            hora: reserva.hora,
+            personas: reserva.personas,
+            menu: reserva.menu || "Nicht ausgewählt",
+            preis: reserva.preis
+        }
+    );
+
+}
