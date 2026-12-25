@@ -1,12 +1,9 @@
-// Mostrar mis reservas
+//enseñar mi reserfvarcion
 let reservas = JSON.parse(localStorage.getItem("reservas")) || [];
 const container = document.getElementById("reservierungen");
-
-function mostrarReservas() {
-    container.innerHTML = "";
-
-    // Si no hay reservas
-    if (reservas.length === 0) {
+function mostrarReservas() { //funcion para mostrar las reservas
+    container.innerHTML = ""; //limpia el contenedor antes de mostrar las reservas
+    if (reservas.length === 0) { //si no hay reservas, muestra un mensaje
         container.innerHTML = `
             <div class="keine-reservierungen">
                 <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
@@ -19,16 +16,12 @@ function mostrarReservas() {
                     RESERVAR MESA →
                 </a>
             </div>
-        `;
-        return;
+        `; //innerHTML permite introducir varios elementos HTML, no solo texto
+        return; //para la ejecutacion de la funcion si no hay reservas
     }
-
-    reservas.forEach(function(reserva, index) {
-
-        // Crear tarjeta
-        let tarjeta = document.createElement("div");
-        tarjeta.classList.add("reservierung");
-
+    reservas.forEach(function(reserva,index) { //busca la reserva con una posicion exacta (index) y ejecuta lo de dentro de {}
+        let tarjeta = document.createElement("div"); //crea un div y lo guarda en tarjeta
+        tarjeta.classList.add("reservierung"); //coje el div y le permite editarse en csss con la clase reserviergh
         tarjeta.innerHTML = `
             <div class="karten-kopf">
                 <div>
@@ -39,7 +32,6 @@ function mostrarReservas() {
                     Nº ${String(index + 1).padStart(3, "0")}
                 </span>
             </div>
-
             <div class="karten-inhalt">
                 <div>
                     <span>NOMBRE</span>
@@ -74,46 +66,42 @@ function mostrarReservas() {
                     <p>${reserva.preis}</p>
                 </div>
             </div>
-
             <div class="karten-fuss">
                 <p class="reservierungsstatus">
                     ● Su reserva está pendiente de confirmación
                 </p>
             </div>
-        `;
-
-        // BOTÓN ELIMINAR
+        `; //hace que pueda modificarse espontaneamente el texto de la reservinha
+           //template literals se llaman
+        //String(index + 1).padStart(3, "0") convierte el numero en tres cifraas
         let buttonEliminar = document.createElement("button");
-        buttonEliminar.textContent = "Eliminar reserva";
-
+        buttonEliminar.textContent = "Eliminar reserva"; //texto del boton
         buttonEliminar.addEventListener("click", function() {
-            reservas.splice(index, 1);
-            localStorage.setItem("reservas", JSON.stringify(reservas));
-            mostrarReservas();
+            reservas.splice(index, 1); //elimina la reserva de la lista
+            localStorage.setItem("reservas", JSON.stringify(reservas)); //actualiza el local storage antes de eliminar la reserva
+            mostrarReservas(); //vuelve a mostrar las reservas actualizadas
         });
-
-        // BOTÓN MODIFICAR
+        //let buttonEliminar = document.createElement("button");
+        //button.textContent = "Eliminar reserva"; //texto del boton
+        //button.addEventListener("click", function() {
+            //reservas.splice(index, 1); //elimina la reserva de la lista
+            //localStorage.setItem("reservas", JSON.stringify(reservas)); //actualiza el local storage antes de eliminar la reserva
+            //mostrarReservas(); //vuelve a mostrar las reservas actualizadas
+        //});
         let buttonModificar = document.createElement("button");
         buttonModificar.textContent = "Modificar reserva";
-
         buttonModificar.addEventListener("click", function() {
-
             let formulario = document.createElement("form");
             formulario.classList.add("formular-bearbeiten");
-
             formulario.innerHTML = `
                 <label>Nombre</label>
                 <input type="text" name="nombre" required>
-
                 <label>Correo electrónico</label>
                 <input type="email" name="email" required>
-
                 <label>Número de teléfono</label>
                 <input type="tel" name="telefono" required>
-
                 <label>Fecha</label>
                 <input type="date" name="fecha" required>
-
                 <label>Hora</label>
                 <select name="hora" required>
                     <option>12:00</option>
@@ -126,10 +114,8 @@ function mostrarReservas() {
                     <option>21:00</option>
                     <option>22:00</option>
                 </select>
-
                 <label>Número de personas</label>
                 <input type="number" name="personas" min="1" max="20" required>
-
                 <label>Seleccionar menú</label>
                 <select name="menu" required>
                     <option value="Menù Degustazione" data-preis="185 € por persona">
@@ -142,12 +128,9 @@ function mostrarReservas() {
                         Menù dello Chef
                     </option>
                 </select>
-
                 <button type="submit">Guardar cambios</button>
                 <button type="button" class="abbrechen">Cancelar</button>
             `;
-
-            // Rellenar el formulario con los datos anteriores
             formulario.elements.nombre.value = reserva.nombre;
             formulario.elements.email.value = reserva.email;
             formulario.elements.telefono.value = reserva.telefono || "";
@@ -155,16 +138,9 @@ function mostrarReservas() {
             formulario.elements.hora.value = reserva.hora;
             formulario.elements.personas.value = reserva.personas;
             formulario.elements.menu.value = reserva.menu;
-
-            // Sustituir la tarjeta por el formulario
             tarjeta.replaceChildren(formulario);
-
-            // GUARDAR CAMBIOS
-            formulario.addEventListener("submit", async function(event) {
+            formulario.addEventListener("submit", function(event) {
                 event.preventDefault();
-
-                console.log("Se ha pulsado Guardar cambios");
-
                 reserva.nombre = formulario.elements.nombre.value;
                 reserva.email = formulario.elements.email.value;
                 reserva.telefono = formulario.elements.telefono.value;
@@ -172,61 +148,23 @@ function mostrarReservas() {
                 reserva.hora = formulario.elements.hora.value;
                 reserva.personas = formulario.elements.personas.value;
                 reserva.menu = formulario.elements.menu.value;
-
                 let menuElegido = formulario.elements.menu;
                 reserva.preis = menuElegido.selectedOptions[0].dataset.preis;
-
-                // Guardar en localStorage
                 localStorage.setItem("reservas", JSON.stringify(reservas));
-
-                // Enviar correo de modificación
-                try {
-                    console.log("Intentando enviar el correo...");
-                    await enviarCorreoModificar(reserva);
-                    console.log("Correo enviado correctamente");
-                } catch (error) {
-                    console.error("Error al enviar el correo:", error);
-                    alert("La reserva se ha guardado, pero no se pudo enviar el correo.");
-                }
-
                 mostrarReservas();
             });
-
-            // CANCELAR MODIFICACIÓN
             formulario.querySelector(".abbrechen").addEventListener("click", function() {
                 mostrarReservas();
             });
-
         });
-
-        // Crear contenedor de botones
         let botones = document.createElement("div");
         botones.classList.add("karten-botones");
 
-        botones.appendChild(buttonModificar);
+        botones.appendChild(buttonModificar); //añade cada boton ala tarjeta
         botones.appendChild(buttonEliminar);
         tarjeta.appendChild(botones);
 
-        container.appendChild(tarjeta);
+        container.appendChild(tarjeta); //añade la informacion de la reserva al contenedor
     });
 }
-
 mostrarReservas();
-
-// ENVIAR CORREO DE MODIFICACIÓN
-async function enviarCorreoModificar(reserva) {
-    await emailjs.send(
-        "service_qw8v7lg",
-        "template_m4smj6u",
-        {
-            nombre: reserva.nombre,
-            email: reserva.email,
-            telefono: reserva.telefono,
-            fecha: reserva.fecha,
-            hora: reserva.hora,
-            personas: reserva.personas,
-            menu: reserva.menu || "No seleccionado",
-            preis: reserva.preis
-        }
-    );
-}
