@@ -2,7 +2,7 @@
 // Página: admin.html
 
 const ADMIN_HASH = "e97a29739d65ee6675e27387f606871a2ef7240f83c88a8ca9c522f41a45cd8b";
-// Es el SHA-256 de la contraseña "Farroni-1789".
+// Es el SHA-256 de la contraseña "aD!viCE/meofThAT&%3421".
 // PARA CAMBIARLA: calcula el SHA-256 de tu nueva contraseña y pégalo arriba.
 // (Puedes generarlo en la consola del navegador con:
 //   [await crypto.subtle.digest("SHA-256", new TextEncoder().encode("TUCLAVE"))]
