@@ -18,12 +18,12 @@ let todasLasReservas = [];
 
 // LOGIN: comparar el SHA-256 de lo escrito con el hash guardado
 
-document.getElementById("admin-form").addEventListener("submit", async function(e) {
+document.getElementById("admin-form").addEventListener("submit", function(e) {
     e.preventDefault();
 
     let clave = document.getElementById("admin-clave").value;
 
-    let hash = await sha256(clave);
+    let hash = sha256Sync(clave);   // función de sha256.js, funciona también en http://
 
     if (hash === ADMIN_HASH) {
         loginPantalla.style.display = "none";
@@ -35,13 +35,6 @@ document.getElementById("admin-form").addEventListener("submit", async function(
 });
 
 
-async function sha256(texto) {
-    let datos = new TextEncoder().encode(texto);
-    let buffer = await crypto.subtle.digest("SHA-256", datos);
-    return Array.from(new Uint8Array(buffer))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-}
 
 
 // CARGAR TODAS LAS RESERVAS (en tiempo real)
