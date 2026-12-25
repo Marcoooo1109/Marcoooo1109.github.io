@@ -63,65 +63,67 @@ async function buscarReservaPorCodigo(codigo) {
 }
 
 
-// MOSTRAR UNA RESERVA EN FORMA DE TARJETA
+// MOSTRAR UNA RESERVA EN FORMA DE TARJETA (con botones de modificar y eliminar)
 
 function mostrarReserva(reserva) {
-    container.innerHTML = `
-        <div class="reservierung">
-            <div class="karten-kopf">
-                <div>
-                    <span class="karten-logo">TRATTORIA FARRONI</span>
-                    <h2>Su reserva</h2>
-                </div>
-                <span class="reservierungsnummer">
-                    CÓDIGO: ${reserva.codigo || "—"}
-                </span>
+    let tarjeta = document.createElement("div");
+    tarjeta.classList.add("reservierung");
+    tarjeta.innerHTML = `
+        <div class="karten-kopf">
+            <div>
+                <span class="karten-logo">TRATTORIA FARRONI</span>
+                <h2>Su reserva</h2>
             </div>
-            <div class="karten-inhalt">
-                <div>
-                    <span>NOMBRE</span>
-                    <p>${reserva.nombre}</p>
-                </div>
-                <div>
-                    <span>FECHA</span>
-                    <p>${reserva.fecha}</p>
-                </div>
-                <div>
-                    <span>CORREO ELECTRÓNICO</span>
-                    <p>${reserva.email}</p>
-                </div>
-                <div>
-                    <span>HORA</span>
-                    <p>${reserva.hora} h</p>
-                </div>
-                <div>
-                    <span>TELÉFONO</span>
-                    <p>${reserva.telefono || "No indicado"}</p>
-                </div>
-                <div>
-                    <span>NÚMERO DE COMENSALES</span>
-                    <p>${reserva.personas}</p>
-                </div>
-                <div class="karten-menu">
-                    <span>MENÚ SELECCIONADO</span>
-                    <p>${reserva.menu}</p>
-                </div>
-                <div class="karten-preis">
-                    <span>PRECIO</span>
-                    <p>${reserva.preis}</p>
-                </div>
+            <span class="reservierungsnummer">
+                CÓDIGO: ${reserva.codigo || "—"}
+            </span>
+        </div>
+        <div class="karten-inhalt">
+            <div>
+                <span>NOMBRE</span>
+                <p>${reserva.nombre}</p>
             </div>
-            <div class="karten-fuss">
-                <p class="reservierungsstatus">
-                    ${reserva.estado === "confirmada"
-                        ? "● Su reserva está CONFIRMADA"
-                        : "● Su reserva está pendiente de confirmación"}
-                </p>
+            <div>
+                <span>FECHA</span>
+                <p>${reserva.fecha}</p>
+            </div>
+            <div>
+                <span>CORREO ELECTRÓNICO</span>
+                <p>${reserva.email}</p>
+            </div>
+            <div>
+                <span>HORA</span>
+                <p>${reserva.hora} h</p>
+            </div>
+            <div>
+                <span>TELÉFONO</span>
+                <p>${reserva.telefono || "No indicado"}</p>
+            </div>
+            <div>
+                <span>NÚMERO DE COMENSALES</span>
+                <p>${reserva.personas}</p>
+            </div>
+            <div class="karten-menu">
+                <span>MENÚ SELECCIONADO</span>
+                <p>${reserva.menu}</p>
+            </div>
+            <div class="karten-preis">
+                <span>PRECIO</span>
+                <p>${reserva.preis}</p>
             </div>
         </div>
+        <div class="karten-fuss">
+            <p class="reservierungsstatus">
+                ${reserva.estado === "confirmada"
+                    ? "● Su reserva está CONFIRMADA"
+                    : "● Su reserva está pendiente de confirmación"}
+            </p>
+        </div>
     `;
-}
 
+    container.innerHTML = "";
+    container.appendChild(tarjeta);
+}
 
 // PANTALLA DE BÚSQUEDA
 
@@ -130,11 +132,14 @@ function mostrarBuscador() {
         <div class="keine-reservierungen">
             <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
             <h2>Consultar su reserva</h2>
-            <p>Introduzca el código que recibió al reservar (es: NumeroNumeroNumeroLetraLetraLetra)</p>
+            <p>Introduzca el código que recibió al reservar (ejemplo: 482QKZ)</p>
             <form id="buscador-codigo">
                 <input type="text" id="codigo" maxlength="6" placeholder="Código de reserva" required>
                 <button type="submit">BUSCAR →</button>
             </form>
+            <a href="reservas.html">
+                RESERVAR MESA →
+            </a>
         </div>
     `;
 

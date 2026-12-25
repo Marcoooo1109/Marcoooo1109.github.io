@@ -3,9 +3,9 @@
   <head>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
     <script src="trattoria_farroni/nodes/firebase-config.js" defer></script>
-    <script src="trattoria_farroni/nodes/sha256.js" defer></script>
     <script src="trattoria_farroni/nodes/admin.js" defer></script>
     <link rel="stylesheet" href="trattoria_farroni/style/misreservas.css">
     <meta charset="utf-8">
@@ -37,6 +37,11 @@
         align-items: center;
         flex-wrap: wrap;
         padding: 1rem;
+      }
+      .admin-panel-barra button {
+        padding: 0.6rem 1.2rem;
+        font-family: inherit;
+        cursor: pointer;
       }
       .admin-panel-barra input {
         flex: 1;
@@ -72,7 +77,8 @@
       <form class="admin-login-caja" id="admin-form">
         <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
         <h2>Administración</h2>
-        <p>Introduzca la contraseña para ver las reservas</p>
+        <p>Inicie sesión para ver las reservas</p>
+        <input type="email" id="admin-email" placeholder="Correo electrónico" required>
         <input type="password" id="admin-clave" placeholder="Contraseña" required>
         <button type="submit">ENTRAR →</button>
       </form>
@@ -82,6 +88,7 @@
       <div class="admin-panel-barra">
         <h2>Todas las reservas</h2>
         <input type="text" id="admin-filtro" placeholder="Buscar por código, nombre, email o teléfono">
+        <button id="admin-logout">CERRAR SESIÓN</button>
       </div>
       <div id="admin-lista"></div>
     </div>

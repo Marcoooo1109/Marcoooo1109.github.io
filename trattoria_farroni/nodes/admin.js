@@ -1,12 +1,7 @@
 // PANEL DE ADMINISTRACIÓN DE RESERVAS
 // Página: admin.html
-
-const ADMIN_HASH = "e97a29739d65ee6675e27387f606871a2ef7240f83c88a8ca9c522f41a45cd8b";
-// Es el SHA-256 de la contraseña "aD!viCE/meofThAT&%3421".
-// PARA CAMBIARLA: calcula el SHA-256 de tu nueva contraseña y pégalo arriba.
-// (Puedes generarlo en la consola del navegador con:
-//   [await crypto.subtle.digest("SHA-256", new TextEncoder().encode("TUCLAVE"))]
-//  y convirtiendo el resultado a hex, o con: echo -n "TUCLAVE" | sha256sum  en Linux)
+// Autenticación real con Firebase Auth: la contraseña ya NO está en el código.
+// Se valida en los servidores de Google con el email y la clave de tu usuario.
 
 const loginPantalla = document.getElementById("admin-login");
 const panel = document.getElementById("admin-panel");
@@ -16,25 +11,52 @@ const filtro = document.getElementById("admin-filtro");
 let todasLasReservas = [];
 
 
-// LOGIN: comparar el SHA-256 de lo escrito con el hash guardado
+// LOGIN: iniciar sesión con Firebase Authentication
 
 document.getElementById("admin-form").addEventListener("submit", function(e) {
     e.preventDefault();
 
+    let email = document.getElementById("admin-email").value.trim();
     let clave = document.getElementById("admin-clave").value;
 
-    let hash = sha256Sync(clave);   // función de sha256.js, funciona también en http://
+    firebase.auth().signInWithEmailAndPassword(email, clave)
+        .then(function(credencial) {
+            // El onAuthStateChanged de abajo detecta la sesión y muestra el panel
+        })
+        .catch(function(error) {
+            console.error("Error de autenticación:", error);
+            if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password" || error.code === "auth/user-not-found") {
+                alert("Email o contraseña incorrectos.");
+            } else {
+                alert("No se pudo iniciar sesión: " + error.message);
+            }
+        });
+});
 
-    if (hash === ADMIN_HASH) {
+
+// CERRAR SESIÓN
+
+const botonSalir = document.getElementById("admin-logout");
+if (botonSalir) {
+    botonSalir.addEventListener("click", function() {
+        firebase.auth().signOut();
+    });
+}
+
+
+// CONTROL DE SESIÓN: mostrar panel u ocultarlo según el estado
+
+firebase.auth().onAuthStateChanged(function(usuario) {
+    if (usuario) {
         loginPantalla.style.display = "none";
         panel.style.display = "block";
         cargarReservas();
     } else {
-        alert("Contraseña incorrecta.");
+        loginPantalla.style.display = "flex";
+        panel.style.display = "none";
+        lista.innerHTML = "";
     }
 });
-
-
 
 
 // CARGAR TODAS LAS RESERVAS (en tiempo real)
