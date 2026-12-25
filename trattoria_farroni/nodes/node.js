@@ -25,17 +25,29 @@ if (formulario) {
         e.preventDefault();
 
         // RECOGER LOS DATOS DEL FORMULARIO
+        // OJO: "personas" debe ser un NÚMERO (int), las reglas de Firestore lo exigen
 
         let reserva = {
-            nombre: document.getElementById("nombre").value,
-            email: document.getElementById("email").value,
-            telefono: document.getElementById("telefon").value,
+            nombre: document.getElementById("nombre").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            telefono: document.getElementById("telefon").value.trim(),
             fecha: document.getElementById("fecha").value,
             hora: document.getElementById("hora").value,
-            personas: document.getElementById("personas").value,
+            personas: parseInt(document.getElementById("personas").value, 10),
             menu: document.getElementById("menu").value,
-            preis: document.getElementById("menu").selectedOptions[0].dataset.preis
+            preis: document.getElementById("menu").selectedOptions[0].dataset.preis,
+            creado: new Date().toISOString()   // campo obligatorio según las reglas
         };
+
+        // GUARDAR LA RESERVA EN FIRESTORE
+
+        try {
+            await db.collection("reservas").add(reserva);
+        } catch (error) {
+            console.error("Error al guardar en Firestore:", error);
+            alert("No se pudo guardar la reserva en la base de datos. Inténtalo de nuevo.");
+            return;
+        }
 
 
         // ENVIAR EL CORREO
@@ -44,19 +56,10 @@ if (formulario) {
             await enviarCorreoReserva(reserva);
             console.log("Correo enviado correctamente");
         } catch (error) {
+            // La reserva YA está guardada; solo falló el aviso por correo
             console.error("Error al enviar el correo:", error);
-            alert("No se pudo enviar la reserva. Inténtalo de nuevo.");
-            return;
+            alert("Su reserva se ha guardado, pero no se pudo enviar el correo de confirmación.");
         }
-
-
-        // GUARDAR LA RESERVA EN LOCALSTORAGE
-
-        let reservas = JSON.parse(localStorage.getItem("reservas")) || [];
-
-        reservas.push(reserva);
-
-        localStorage.setItem("reservas", JSON.stringify(reservas));
 
 
         // CONFIRMAR LA RESERVA
@@ -98,7 +101,7 @@ async function enviarCorreoReserva(reserva) {
             fecha: reserva.fecha,
             hora: reserva.hora,
             personas: reserva.personas,
-            menu: reserva.menu || "Nicht ausgewählt",
+            menu: reserva.menu || "No seleccionado",
             preis: reserva.preis
         }
     );
