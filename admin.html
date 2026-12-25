@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@5/dist/email.min.js"></script>
+    <script src="nodes/firebase-config.js" defer></script>
+    <script src="nodes/admin.js" defer></script>
+    <link rel="stylesheet" href="style/misreservas.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+    <style>
+      .admin-login-pantalla {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .admin-login-caja {
+        text-align: center;
+        border: 1px solid #ccc;
+        padding: 3rem;
+      }
+      .admin-login-caja input {
+        display: block;
+        margin: 1rem auto;
+        padding: 0.6rem;
+        font-family: inherit;
+      }
+      .admin-panel-barra {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 1rem;
+      }
+      .admin-panel-barra input {
+        flex: 1;
+        min-width: 200px;
+        padding: 0.6rem;
+        font-family: inherit;
+      }
+      .admin-vacio {
+        text-align: center;
+        padding: 3rem 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="kopf">
+          <a class="kopf-marke" href="index.html">
+              <img src="Imagenes/logo.png" alt="Farroni Logo">
+              <div class="kopf-name">
+                  <h2>Trattoria Farroni</h2>
+                  <span>DA 1789</span>
+              </div>
+          </a>
+          <nav class="kopf-navigation">
+              <a href="index3.html">Menú</a>
+              <a href="index4.html">Historia</a>
+              <a href="index5.html">Premios</a>
+              <a href="chef.html">Chef</a>
+              <a href="reservas.html" class="kopf-button">Reservar</a>
+          </nav>
+    </header>
+
+    <div class="admin-login-pantalla" id="admin-login">
+      <form class="admin-login-caja" id="admin-form">
+        <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
+        <h2>Administración</h2>
+        <p>Introduzca la contraseña para ver las reservas</p>
+        <input type="password" id="admin-clave" placeholder="Contraseña" required>
+        <button type="submit">ENTRAR →</button>
+      </form>
+    </div>
+
+    <div id="admin-panel" style="display:none">
+      <div class="admin-panel-barra">
+        <h2>Todas las reservas</h2>
+        <input type="text" id="admin-filtro" placeholder="Buscar por código, nombre, email o teléfono">
+      </div>
+      <div id="admin-lista"></div>
+    </div>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-// MIS RESERVAS - ahora leídas desde FIRESTORE
+// BUSCADOR DE RESERVAS POR CÓDIGO (por ejemplo: 482QKZ)
 
 const container = document.getElementById("reservierungen");
 
@@ -21,6 +21,7 @@ async function migrarLocalStorage() {
             personas: parseInt(reserva.personas, 10) || 1,
             menu: reserva.menu || "",
             preis: reserva.preis || "",
+            codigo: generarCodigo(),
             creado: new Date().toISOString()
         });
     }
@@ -30,75 +31,50 @@ async function migrarLocalStorage() {
 }
 
 
-// CARGAR LAS RESERVAS DESDE FIRESTORE
+// GENERAR UN CÓDIGO RANDOM: 3 NÚMEROS + 3 LETRAS
 
-async function cargarReservas() {
-    let snapshot;
+function generarCodigo() {
+    const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    let codigo = "";
 
-    try {
-        snapshot = await db.collection("reservas").orderBy("creado").get();
-    } catch (error) {
-        console.error("Error al leer las reservas:", error);
-        container.innerHTML = `
-            <div class="keine-reservierungen">
-                <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
-                <h2>No se pudieron cargar las reservas</h2>
-                <p>Compruebe su conexión e inténtelo de nuevo.</p>
-            </div>
-        `;
-        return;
+    for (let i = 0; i < 3; i++) {
+        codigo += Math.floor(Math.random() * 10);
+    }
+    for (let i = 0; i < 3; i++) {
+        codigo += letras[Math.floor(Math.random() * letras.length)];
     }
 
-    // docs() devuelve un array; guardamos los datos junto con el id del documento,
-    // que necesitamos para modificar o eliminar cada reserva
-    let reservas = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-    mostrarReservas(reservas);
+    return codigo;
 }
 
 
-// ACTUALIZAR EN TIEMPO REAL (opcional: si otro dispositivo crea una reserva, aparece sola)
-// Si prefieres solo cargar una vez, borra estas dos líneas y usa solo cargarReservas()
+// BUSCAR UNA RESERVA POR SU CÓDIGO
 
-db.collection("reservas").orderBy("creado").onSnapshot(snapshot => {
-    let reservas = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    mostrarReservas(reservas);
-});
+async function buscarReservaPorCodigo(codigo) {
+    codigo = codigo.trim().toUpperCase();
 
-
-// MOSTRAR LAS RESERVAS
-
-function mostrarReservas(reservas) {
-    container.innerHTML = ""; // limpia el contenedor antes de mostrar las reservas
-
-    if (reservas.length === 0) { // si no hay reservas, muestra un mensaje
-        container.innerHTML = `
-            <div class="keine-reservierungen">
-                <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
-                <h2>Todavía no hay reservas</h2>
-                <p>
-                    Nos alegraría poder recibirle
-                    pronto entre nosotros.
-                </p>
-                <a href="reservas.html">
-                    RESERVAR MESA →
-                </a>
-            </div>
-        `;
-        return;
+    if (codigo === "") {
+        return [];
     }
 
-    reservas.forEach(function(reserva, index) {
-        let tarjeta = document.createElement("div");
-        tarjeta.classList.add("reservierung");
-        tarjeta.innerHTML = `
+    let snapshot = await db.collection("reservas").where("codigo", "==", codigo).get();
+
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+}
+
+
+// MOSTRAR UNA RESERVA EN FORMA DE TARJETA
+
+function mostrarReserva(reserva) {
+    container.innerHTML = `
+        <div class="reservierung">
             <div class="karten-kopf">
                 <div>
                     <span class="karten-logo">TRATTORIA FARRONI</span>
                     <h2>Su reserva</h2>
                 </div>
                 <span class="reservierungsnummer">
-                    Nº ${String(index + 1).padStart(3, "0")}
+                    CÓDIGO: ${reserva.codigo || "—"}
                 </span>
             </div>
             <div class="karten-inhalt">
@@ -137,120 +113,56 @@ function mostrarReservas(reservas) {
             </div>
             <div class="karten-fuss">
                 <p class="reservierungsstatus">
-                    ● Su reserva está pendiente de confirmación
+                    ${reserva.estado === "confirmada"
+                        ? "● Su reserva está CONFIRMADA"
+                        : "● Su reserva está pendiente de confirmación"}
                 </p>
             </div>
-        `;
+        </div>
+    `;
+}
 
-        // ELIMINAR RESERVA (ahora borra el documento en Firestore)
 
-        let buttonEliminar = document.createElement("button");
-        buttonEliminar.textContent = "Eliminar reserva";
-        buttonEliminar.addEventListener("click", async function() {
-            try {
-                await db.collection("reservas").doc(reserva.id).delete();
-            } catch (error) {
-                console.error("Error al eliminar:", error);
-                alert("No se pudo eliminar la reserva.");
+// PANTALLA DE BÚSQUEDA
+
+function mostrarBuscador() {
+    container.innerHTML = `
+        <div class="keine-reservierungen">
+            <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
+            <h2>Consultar su reserva</h2>
+            <p>Introduzca el código que recibió al reservar (ejemplo: 482QKZ)</p>
+            <form id="buscador-codigo">
+                <input type="text" id="codigo" maxlength="6" placeholder="Código de reserva" required>
+                <button type="submit">BUSCAR →</button>
+            </form>
+            <a href="reservas.html">
+                RESERVAR MESA →
+            </a>
+        </div>
+    `;
+
+    document.getElementById("buscador-codigo").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        let codigo = document.getElementById("codigo").value;
+
+        try {
+            let encontradas = await buscarReservaPorCodigo(codigo);
+
+            if (encontradas.length === 0) {
+                alert("No se encontró ninguna reserva con ese código.");
+                return;
             }
-        });
 
-        // MODIFICAR RESERVA (ahora actualiza el documento en Firestore)
-
-        let buttonModificar = document.createElement("button");
-        buttonModificar.textContent = "Modificar reserva";
-        buttonModificar.addEventListener("click", function() {
-            let formulario = document.createElement("form");
-            formulario.classList.add("formular-bearbeiten");
-            formulario.innerHTML = `
-                <label>Nombre</label>
-                <input type="text" name="nombre" required>
-                <label>Correo electrónico</label>
-                <input type="email" name="email" required>
-                <label>Número de teléfono</label>
-                <input type="tel" name="telefono" required>
-                <label>Fecha</label>
-                <input type="date" name="fecha" required>
-                <label>Hora</label>
-                <select name="hora" required>
-                    <option>12:00</option>
-                    <option>13:00</option>
-                    <option>14:00</option>
-                    <option>15:00</option>
-                    <option>16:00</option>
-                    <option>19:00</option>
-                    <option>20:00</option>
-                    <option>21:00</option>
-                    <option>22:00</option>
-                </select>
-                <label>Número de personas</label>
-                <input type="number" name="personas" min="1" max="20" required>
-                <label>Seleccionar menú</label>
-                <select name="menu" required>
-                    <option value="Menú degustación" data-preis="185 € por persona">
-                        Menù Degustazione
-                    </option>
-                    <option value="Menú a la carta" data-preis="168 € por persona">
-                        Menù à la Carte
-                    </option>
-                    <option value="Menú del chef" data-preis="245 € por persona">
-                        Menù dello Chef
-                    </option>
-                </select>
-                <button type="submit">Guardar cambios</button>
-                <button type="button" class="abbrechen">Cancelar</button>
-            `;
-            formulario.elements.nombre.value = reserva.nombre;
-            formulario.elements.email.value = reserva.email;
-            formulario.elements.telefono.value = reserva.telefono || "";
-            formulario.elements.fecha.value = reserva.fecha;
-            formulario.elements.hora.value = reserva.hora;
-            formulario.elements.personas.value = reserva.personas;
-            formulario.elements.menu.value = reserva.menu;
-            tarjeta.replaceChildren(formulario);
-
-            formulario.addEventListener("submit", async function(event) {
-                event.preventDefault();
-
-                // OJO: "personas" debe seguir siendo un número (int)
-                let datosActualizados = {
-                    nombre: formulario.elements.nombre.value,
-                    email: formulario.elements.email.value,
-                    telefono: formulario.elements.telefono.value,
-                    fecha: formulario.elements.fecha.value,
-                    hora: formulario.elements.hora.value,
-                    personas: parseInt(formulario.elements.personas.value, 10),
-                    menu: formulario.elements.menu.value,
-                    preis: formulario.elements.menu.selectedOptions[0].dataset.preis
-                };
-
-                try {
-                    await db.collection("reservas").doc(reserva.id).update(datosActualizados);
-                } catch (error) {
-                    console.error("Error al actualizar:", error);
-                    alert("No se pudo actualizar la reserva.");
-                }
-            });
-
-            formulario.querySelector(".abbrechen").addEventListener("click", function() {
-                cargarReservas();
-            });
-        });
-
-        let botones = document.createElement("div");
-        botones.classList.add("karten-botones");
-
-        botones.appendChild(buttonModificar);
-        botones.appendChild(buttonEliminar);
-        tarjeta.appendChild(botones);
-
-        container.appendChild(tarjeta);
+            mostrarReserva(encontradas[0]);
+        } catch (error) {
+            console.error("Error al buscar:", error);
+            alert("No se pudo buscar la reserva. Compruebe su conexión.");
+        }
     });
 }
 
 
-// ARRANQUE: migrar localStorage (si hace falta).
-// La pantalla se pinta con onSnapshot (arriba), que se dispara solo
-// en cuanto hay datos, incluidos los migrados.
+// ARRANQUE: migrar localStorage (si hace falta) y mostrar el buscador
 
-migrarLocalStorage();
+migrarLocalStorage().then(mostrarBuscador);

@@ -15,6 +15,23 @@ if (fecha) {
 }
 
 
+// GENERAR UN CÓDIGO RANDOM PARA CADA RESERVA: 3 NÚMEROS + 3 LETRAS (ejemplo: 482QKZ)
+
+function generarCodigo() {
+    const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // sin I ni O para no confundir con 1 y 0
+    let codigo = "";
+
+    for (let i = 0; i < 3; i++) {
+        codigo += Math.floor(Math.random() * 10);
+    }
+    for (let i = 0; i < 3; i++) {
+        codigo += letras[Math.floor(Math.random() * letras.length)];
+    }
+
+    return codigo;
+}
+
+
 // FORMULARIO DE RESERVAS
 
 const formulario = document.getElementById("formular-reserva");
@@ -27,6 +44,8 @@ if (formulario) {
         // RECOGER LOS DATOS DEL FORMULARIO
         // OJO: "personas" debe ser un NÚMERO (int), las reglas de Firestore lo exigen
 
+        let codigo = generarCodigo();
+
         let reserva = {
             nombre: document.getElementById("nombre").value.trim(),
             email: document.getElementById("email").value.trim(),
@@ -36,7 +55,8 @@ if (formulario) {
             personas: parseInt(document.getElementById("personas").value, 10),
             menu: document.getElementById("menu").value,
             preis: document.getElementById("menu").selectedOptions[0].dataset.preis,
-            creado: new Date().toISOString()   // campo obligatorio según las reglas
+            codigo: codigo,                       // código para buscar la reserva
+            creado: new Date().toISOString()      // campo obligatorio según las reglas
         };
 
         // GUARDAR LA RESERVA EN FIRESTORE
@@ -45,7 +65,7 @@ if (formulario) {
             await db.collection("reservas").add(reserva);
         } catch (error) {
             console.error("Error al guardar en Firestore:", error);
-            alert("No se pudo guardar la reserva en la base de datos. Inténtalo de nuevo.");
+            alert("No se pudo guardar la reserva en la base de datos. Inténtelo de nuevo.");
             return;
         }
 
@@ -62,9 +82,9 @@ if (formulario) {
         }
 
 
-        // CONFIRMAR LA RESERVA
+        // CONFIRMAR LA RESERVA (mostrando el código al cliente)
 
-        alert("¡Su reserva se ha realizado correctamente!");
+        alert("¡Su reserva se ha realizado correctamente!\n\nSu código de reserva es: " + codigo + "\nGuárdelo para poder consultar su reserva.");
 
         formulario.reset();
 
@@ -102,7 +122,8 @@ async function enviarCorreoReserva(reserva) {
             hora: reserva.hora,
             personas: reserva.personas,
             menu: reserva.menu || "No seleccionado",
-            preis: reserva.preis
+            preis: reserva.preis,
+            codigo: reserva.codigo
         }
     );
 
