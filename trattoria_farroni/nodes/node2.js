@@ -163,6 +163,8 @@ function mostrarReservas() {
             formulario.addEventListener("submit", async function(event) {
                 event.preventDefault();
 
+                console.log("Se ha pulsado Guardar cambios");
+
                 reserva.nombre = formulario.elements.nombre.value;
                 reserva.email = formulario.elements.email.value;
                 reserva.telefono = formulario.elements.telefono.value;
