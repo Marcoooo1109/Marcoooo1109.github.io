@@ -130,7 +130,7 @@ function mostrarBuscador() {
         <div class="keine-reservierungen">
             <span class="keine-logo">TRATTORIA FARRONI · DA 1789</span>
             <h2>Consultar su reserva</h2>
-            <p>Introduzca el código que recibió al reservar (ejemplo: 482QKZ)</p>
+            <p>Introduzca el código que recibió al reservar (es: NumeroNumeroNumeroLetraLetraLetra)</p>
             <form id="buscador-codigo">
                 <input type="text" id="codigo" maxlength="6" placeholder="Código de reserva" required>
                 <button type="submit">BUSCAR →</button>
