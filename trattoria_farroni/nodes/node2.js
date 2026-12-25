@@ -181,6 +181,7 @@ function mostrarReservas() {
 
                 // Enviar correo de modificación
                 try {
+                    console.log("Intentando enviar el correo...");
                     await enviarCorreoModificar(reserva);
                     console.log("Correo enviado correctamente");
                 } catch (error) {
