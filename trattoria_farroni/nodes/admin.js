@@ -1,7 +1,7 @@
 // PANEL DE ADMINISTRACIÓN DE RESERVAS
 // Página: admin.html
 
-const ADMIN_HASH = "38a8c0e7fc5cd69cf66116dd93c34c07a5be4d254640dd8e3f214133b6f31818";
+const ADMIN_HASH = "e97a29739d65ee6675e27387f606871a2ef7240f83c88a8ca9c522f41a45cd8b";
 // Es el SHA-256 de la contraseña "Farroni-1789".
 // PARA CAMBIARLA: calcula el SHA-256 de tu nueva contraseña y pégalo arriba.
 // (Puedes generarlo en la consola del navegador con:
