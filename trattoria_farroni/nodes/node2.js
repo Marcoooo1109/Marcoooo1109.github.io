@@ -135,9 +135,6 @@ function mostrarBuscador() {
                 <input type="text" id="codigo" maxlength="6" placeholder="Código de reserva" required>
                 <button type="submit">BUSCAR →</button>
             </form>
-            <a href="reservas.html">
-                RESERVAR MESA →
-            </a>
         </div>
     `;
 

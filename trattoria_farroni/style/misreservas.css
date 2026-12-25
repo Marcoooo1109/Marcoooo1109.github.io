@@ -198,6 +198,7 @@ body {
 }
 
 #buscador-codigo input {
+    font-family: "GoogleSans";
     background: white;
     border: 1px solid rgb(197, 185, 166);
     border-radius: 6px;
