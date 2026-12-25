@@ -22,7 +22,7 @@ body {
 
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
 
     padding: 12px 3%;
 
@@ -65,11 +65,14 @@ body {
 }
 .kopf-navigation {
     display: flex;
+    justify-content: center;
     align-items: center;
+    margin-top: 2vw;
     gap: 30px;
 }
 .kopf-navigation a {
-    color: white;
+    color: #000000;
+    background-color: #b69a64;
     text-decoration: none;
     font-size: 14px;
     font-weight: bold;
