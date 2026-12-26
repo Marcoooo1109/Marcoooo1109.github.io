@@ -7,9 +7,9 @@
 <title>ChatJET</title>
 <style>
 :root{
-  --accent:#00a884; --accent-dark:#008f72; --bg:#efeae2; --panel:#fff;
-  --bubble-out:#d9fdd3; --bubble-in:#fff; --text:#111b21; --muted:#667781;
-  --header:#008f72;
+  --accent:#3b82f6; --accent-dark:#2f6fd0; --bg:#eef2f7; --panel:#fff;
+  --bubble-out:#dbeafe; --bubble-in:#ffffff; --text:#111b21; --muted:#667781;
+  --header:#2f6fd0;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -34,8 +34,9 @@ input,textarea{font-family:inherit}
 header#topbar{background:var(--header);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px}
 header#topbar .logo{font-weight:700;font-size:20px}
 header#topbar .grow{flex:1}
-.icon-btn{background:none;border:none;color:#fff;font-size:19px;padding:6px 8px;border-radius:50%}
-.icon-btn:hover{background:rgba(255,255,255,.15)}
+.icon-btn{background:rgba(255,255,255,.16);border:none;color:#fff;padding:0;width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;transition:background .15s, transform .12s}
+.icon-btn:hover{background:rgba(255,255,255,.3)}
+.icon-btn:active{transform:scale(.92)}
 #tabbar{display:flex;background:var(--panel);box-shadow:0 -2px 10px rgba(0,0,0,.12);border-top:1px solid #e9e9e9}
 #tabbar button{flex:1;padding:8px 4px 10px;background:none;border:none;color:#7a8a91;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .2s}
 #tabbar button span{font-size:22px;line-height:1;transition:transform .18s}
@@ -56,21 +57,21 @@ header#topbar .grow{flex:1}
 .empty{padding:60px 20px;text-align:center;color:var(--muted)}
 /* ============ CHAT VIEW ============ */
 #chatView{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:50}
-#chatHeader{background:var(--header);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px}
+#chatHeader{background:var(--header);color:#6adbe6;padding:8px 12px;display:flex;align-items:center;gap:10px}
 #chatHeader .avatar{width:38px;height:38px;font-size:16px}
 #chatHeader .cname{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #messages{flex:1;overflow-y:auto;padding:16px 8% 10px}
-.msg{max-width:70%;margin-bottom:6px;padding:7px 10px 4px;border-radius:10px;position:relative;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,.12);width:fit-content;word-wrap:break-word}
-.msg.out{margin-left:auto;background:var(--bubble-out);border-top-right-radius:2px}
-.msg.in{background:var(--bubble-in);border-top-left-radius:2px}
+.msg{max-width:65%;margin-bottom:6px;padding:6px 9px 3px;border-radius:22px;position:relative;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.08);width:fit-content;word-wrap:break-word}
+.msg.out{margin-left:auto;background:var(--bubble-out);border-top-right-radius:3px}
+.msg.in{background:var(--bubble-in);border-top-left-radius:3px}
 .msg .sender{font-size:12px;color:var(--accent);font-weight:700;margin-bottom:2px}
 .msg .qbox{border-left:3px solid var(--accent);background:rgba(0,0,0,.05);padding:4px 8px;border-radius:5px;margin-bottom:4px;font-size:13px;cursor:pointer}
 .msg .qbox b{color:var(--accent)}
 .msg img.photo{max-width:100%;max-height:320px;border-radius:6px;cursor:pointer;display:block}
 .msg .oncebox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.06);padding:10px;border-radius:6px;cursor:pointer;font-weight:600}
 .msg .time{font-size:11px;color:var(--muted);text-align:right;margin-top:2px;display:flex;gap:4px;justify-content:flex-end;align-items:center}
-.tick{color:var(--muted)} .tick.read{color:#53bdeb}
-.msg .react{position:absolute;bottom:-10px;background:#fff;border:1px solid #e9edef;border-radius:10px;padding:0 6px;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.tick{color:#b7c2c9} .tick.delivered{color:var(--muted)} .tick.read{color:#e74c3c}
+.msg .react{position:absolute;bottom:-10px;background:#4ca5d8;border:1px solid #e9edef;border-radius:10px;padding:0 6px;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
 .msg.out .react{right:6px}.msg.in .react{left:6px}
 .msg .actions{position:absolute;top:-6px;right:-4px;background:var(--panel);border:1px solid #e0e0e0;border-radius:14px;display:none;gap:0;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:5}
 .msg:hover .actions{display:flex}
@@ -188,8 +189,8 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
   <header id="topbar">
     <span class="logo">ChatJET</span>
     <span class="grow"></span>
-    <button class="icon-btn" id="btnColor" title="Cambiar color del tema">🎨</button>
-    <button class="icon-btn" id="btnNewChat" title="Nuevo chat (añadir por código)">➕</button>
+    <button class="icon-btn" id="btnColor" title="Cambiar color del tema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3 12 3z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg></button>
+    <button class="icon-btn" id="btnNewChat" title="Nuevo chat (añadir por código)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </header>
   <div id="content"></div>
   <nav id="tabbar">
@@ -202,10 +203,10 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
 <!-- ================= CHAT ================= -->
 <div id="chatView" class="hidden">
   <div id="chatHeader">
-    <button class="icon-btn" id="chatBack">←</button>
+    <button class="icon-btn" id="chatBack"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="avatar" id="chatAvatar"></div>
     <div class="cname" id="chatName"></div>
-    <button class="icon-btn" id="chatViewProfile">ⓘ</button>
+    <button class="icon-btn" id="chatViewProfile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg></button>
   </div>
   <div id="messages"></div>
   <div id="replyBar" class="hidden">
@@ -213,10 +214,10 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
     <button class="x" id="replyCancel">✕</button>
   </div>
   <div id="composer">
-    <button class="ghost" id="btnAttach" title="Enviar foto">📎</button>
-    <button class="ghost" id="btnCamera" title="Hacer una foto">📷</button>
+    <button class="ghost" id="btnAttach" title="Enviar foto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.2"/></svg></button>
+    <button class="ghost" id="btnCamera" title="Hacer una foto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
     <textarea id="msgInput" rows="1" placeholder="Escribe un mensaje"></textarea>
-    <button id="btnSend">➤</button>
+    <button id="btnSend" title="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12L20 4l-4.5 16-4.5-6.5L3.5 12z"/><path d="M11 13.5L20 4"/></svg></button>
   </div>
 </div>
 
@@ -250,6 +251,8 @@ if (typeof firebase === "undefined") {
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth();
 const db = firebase.firestore();
+// Mantener la sesion iniciada en este dispositivo (no pedir credenciales cada vez)
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e=>console.warn('Persistencia:',e));
 
 const $ = id => document.getElementById(id);
 window.addEventListener('error', e => toast('⚠️ Error interno: '+e.message));
@@ -261,14 +264,14 @@ function avatarHTML(p, name, cls=''){ const inner = p ? `<img src="${p}" alt="">
 function snip(m){ return m.deleted ? '🚫 Mensaje eliminado' : m.once ? '📷 Foto (un solo uso)' : m.img ? '📷 Foto' : m.text || ''; }
 
 /* ---------- Tema de color ---------- */
-const COLORS = ['#00a884','#128c7e','#6a5acd','#e53935','#f57c00','#5b75ff','#d81b60','#111b21'];
+const COLORS = ['#3b82f6','#7c3aed','#00a884','#e53935','#f57c00','#d81b60','#5b75ff','#111b21'];
 function applyAccent(c){ document.documentElement.style.setProperty('--accent', c);
   document.documentElement.style.setProperty('--header', c);
   document.documentElement.style.setProperty('--accent-dark', shade(c,-15)); localStorage.setItem('chatjet_accent', c); }
 function shade(hex,p){ const n=parseInt(hex.slice(1),16); let r=(n>>16)+p*((n>>16)/255),g=((n>>8)&255)+p*(((n>>8)&255)/255),b=(n&255)+p*((n&255)/255);
   r=Math.min(255,Math.max(0,r));g=Math.min(255,Math.max(0,g));b=Math.min(255,Math.max(0,b));
   return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''); }
-applyAccent(localStorage.getItem('chatjet_accent') || '#00a884');
+applyAccent(localStorage.getItem('chatjet_accent') || '#3b82f6');
 
 function showColorPicker(){
   openModal(`<h3>🎨 Color del tema</h3>
@@ -366,6 +369,7 @@ function showCodeModal(code){
 /* ================= ESTADO GLOBAL ================= */
 let me = null, meUnsub = null, chatsUnsub = null, msgUnsub = null;
 let currentChatId = null, currentPeer = null;
+let lastMsgs = [], currentChatData = null, chatDocUnsub = null;
 let replyTo = null; // {id, from, name, snip}
 let camStream = null;
 
@@ -399,7 +403,7 @@ auth.onAuthStateChanged(async user => {
     });
     listenChats();
   } else {
-    if(meUnsub) meUnsub(); if(chatsUnsub) chatsUnsub(); if(msgUnsub) msgUnsub();
+    if(meUnsub) meUnsub(); if(chatsUnsub) chatsUnsub(); if(msgUnsub) msgUnsub(); if(chatDocUnsub) chatDocUnsub();
     me=null; $('authScreen').classList.remove('hidden'); $('mainScreen').classList.add('hidden');
   }
 });
@@ -429,6 +433,11 @@ function listenChats(){
   chatsUnsub = q.onSnapshot(snap => {
     chatDocs = snap.docs.map(d=>({id:d.id, ...d.data()}))
       .sort((a,b)=>(b.lastTs||0)-(a.lastTs||0)); // ordenado en el navegador: no hace falta indice
+    // marcar como ENTREGADOS los chats con mensajes nuevos (para el ✓✓ del emisor)
+    chatDocs.forEach(ch=>{
+      if((ch.lastTs||0) > (ch['dts_'+me.uid]||0))
+        db.collection('chats').doc(ch.id).set({['dts_'+me.uid]:Date.now()},{merge:true}).catch(()=>{});
+    });
     if(activeTab==='chats') renderChats();
   }, err => {
     console.warn(err);
@@ -545,19 +554,31 @@ function loadChat(chatId, peer, show){
   $('chatAvatar').innerHTML = peer.photo?`<img src="${peer.photo}" alt="">`:esc((peer.username||'?')[0].toUpperCase());
   if(show){ $('chatView').classList.remove('hidden'); $('messages').innerHTML=''; }
   $('replyBar').classList.add('hidden');
-  if(msgUnsub) msgUnsub();
+  if(msgUnsub) msgUnsub(); if(chatDocUnsub) chatDocUnsub();
+  chatDocUnsub = db.collection('chats').doc(chatId).onSnapshot(d => { currentChatData = d.data()||{}; renderMessages(lastMsgs); });
   msgUnsub = db.collection('chats').doc(chatId).collection('messages').orderBy('ts','asc').limitToLast(300)
     .onSnapshot(snap => { renderMessages(snap.docs.map(d=>({id:d.id,...d.data()}))); markRead(); },
       err => { console.warn(err); toast('⚠️ Error al cargar mensajes: '+err.message); });
 }
 function markRead(){
-  db.collection('chats').doc(currentChatId).set({unread:{[me.uid]:0}},{merge:true}).catch(()=>{});
+  db.collection('chats').doc(currentChatId).set({unread:{[me.uid]:0}, ['dts_'+me.uid]:Date.now()},{merge:true}).catch(()=>{});
+  // marcar como leidos los mensajes recibidos recientes (para el ✓✓ rojo del emisor)
+  db.collection('chats').doc(currentChatId).collection('messages').orderBy('ts','desc').limit(40).get().then(snap=>{
+    const batch = db.batch();
+    snap.forEach(md=>{
+      const m=md.data();
+      if(m.from!==me.uid && !(m.readBy&&m.readBy.includes(me.uid)))
+        batch.update(md.ref, {readBy: firebase.firestore.FieldValue.arrayUnion(me.uid)});
+    });
+    batch.commit().catch(()=>{});
+  }).catch(()=>{});
 }
-$('chatBack').onclick = ()=>{ if(msgUnsub) msgUnsub(); msgUnsub=null; $('chatView').classList.add('hidden'); currentChatId=null; renderChats(); };
+$('chatBack').onclick = ()=>{ if(msgUnsub) msgUnsub(); msgUnsub=null; if(chatDocUnsub) chatDocUnsub(); chatDocUnsub=null; $('chatView').classList.add('hidden'); currentChatId=null; currentChatData=null; lastMsgs=[]; renderChats(); };
 $('chatViewProfile').onclick = ()=> openProfileModal(currentPeer, false);
 
 let lastDateKey='';
 function renderMessages(msgs){
+  lastMsgs = msgs;
   const box=$('messages'); const wasAtBottom = box.scrollTop+box.clientHeight >= box.scrollHeight-80;
   let html=''; lastDateKey='';
   msgs.forEach(m=>{
@@ -583,12 +604,15 @@ function renderMsg(m){
   else { body=`<div style="white-space:pre-wrap">${esc(m.text)}</div>`; }
   const q = m.replyTo?`<div class="qbox" data-jump="${m.replyTo.id}"><b>${esc(m.replyTo.name)}</b><br>${esc(m.replyTo.snip)}</div>`:'';
   const star = m.star&&m.star.includes(me.uid)?'<span class="starMark">⭐</span>':'';
-  const readTick = m.readBy && m.readBy.includes(currentPeer.uid) ? 'read':'';
+  const isRead = m.readBy && m.readBy.includes(currentPeer.uid);
+  const isDelivered = !isRead && currentChatData && (currentChatData['dts_'+currentPeer.uid]||0) >= m.ts;
+  const tickCls = isRead?'read':(isDelivered?'delivered':'');
+  const tickSym = (isRead||isDelivered)?'✓✓':'✓';
   return `<div class="msg ${out?'out':'in'} ${(m.star&&m.star.includes(me.uid))?'starred':''}" data-mid="${m.id}">
     ${star}
     ${q}${body}
     ${reac?`<span class="react">${reac}</span>`:''}
-    <div class="time">${fmtTime(m.ts)} ${out?`<span class="tick ${readTick}">${readTick?'✓✓':'✓'}</span>`:''}</div>
+    <div class="time">${fmtTime(m.ts)} ${out?`<span class="tick ${tickCls}">${tickSym}</span>`:''}</div>
     <div class="actions">
       <button data-a="react" title="Reaccionar">😊</button>
       <button data-a="reply" title="Responder">↩️</button>
@@ -738,11 +762,13 @@ function renderProfile(){
       ${me.bio?`<div style="color:var(--muted);font-size:13px;max-width:300px">📝 ${esc(me.bio)}</div>`:''}
     </div>
     <button class="btn" id="editProfileBtn" style="max-width:280px;margin:0 auto">✏️ Editar perfil</button>
+    <button class="btn" id="accountBtn" style="max-width:280px;margin:10px auto 0;background:var(--muted)">⚙️ Usuario y contraseña</button>
     <button class="btn" id="colorBtn2" style="max-width:280px;margin:10px auto 0;background:var(--muted)">🎨 Cambiar color</button>
     <button class="btn" id="logoutBtn" style="max-width:280px;margin:10px auto 0;background:#dfe6e9;color:#111">Cerrar sesión</button>
   </div>
   <div id="savedSection" style="padding:14px"><h3 style="margin-bottom:8px">⭐ Mensajes guardados</h3><div id="savedList" style="color:var(--muted);font-size:13px">Cargando…</div></div>`;
   $('editProfileBtn').onclick=openEditProfile;
+  $('accountBtn').onclick=openAccountSettings;
   $('colorBtn2').onclick=showColorPicker;
   $('logoutBtn').onclick=()=>{ if(confirm('¿Cerrar sesión?')) auth.signOut(); };
   $('myCode').onclick=()=>{ navigator.clipboard.writeText(me.code); toast('Código copiado 📋'); };
@@ -760,6 +786,52 @@ async function loadSaved(){
     });
   }
   if(!found) box.innerHTML='Todavía no has guardado ningún mensaje. Toca ⭐ en un mensaje para guardarlo.';
+}
+
+function openAccountSettings(){
+  openModal(`<h3>⚙️ Usuario y contraseña</h3>
+    <label>Cambiar nombre de usuario</label>
+    <input id="accNewUser" placeholder="Nuevo nombre de usuario">
+    <label>Tu contraseña actual</label>
+    <input id="accPass1" type="password" placeholder="Contraseña actual">
+    <button class="btn" id="accSaveUser">Cambiar usuario</button>
+    <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
+    <label>Cambiar contraseña</label>
+    <input id="accOldPass" type="password" placeholder="Contraseña actual">
+    <input id="accNewPass" type="password" placeholder="Contraseña nueva (mín. 6)" style="margin-top:8px">
+    <button class="btn" id="accSavePass">Cambiar contraseña</button>`,
+  modal=>{
+    const curUser = auth.currentUser;
+    modal.querySelector('#accSaveUser').onclick=async e=>{
+      e.preventDefault();
+      const nu=modal.querySelector('#accNewUser').value.trim();
+      const pw=modal.querySelector('#accPass1').value;
+      if(!nu||nu.includes(' ')){ toast('Nombre de usuario no válido'); return; }
+      if(!pw){ toast('Pon tu contraseña actual'); return; }
+      try{
+        // reautenticar
+        await auth.signInWithEmailAndPassword(curUser.email, pw);
+        const uname=nu.toLowerCase();
+        const exists=await db.collection('users').where('usernameLower','==',uname).get();
+        if(!exists.empty){ toast('Ese nombre de usuario ya está cogido'); return; }
+        await curUser.updateEmail(emailOf(nu));
+        await db.collection('users').doc(me.uid).set({username:nu, usernameLower:uname},{merge:true});
+        toast('Usuario cambiado a @'+uname+' ✅'); modal.remove();
+      }catch(err){ toast(traducirError(err.message)); }
+    };
+    modal.querySelector('#accSavePass').onclick=async e=>{
+      e.preventDefault();
+      const op=modal.querySelector('#accOldPass').value;
+      const np=modal.querySelector('#accNewPass').value;
+      if(!op||!np){ toast('Rellena ambas contraseñas'); return; }
+      if(np.length<6){ toast('La nueva contraseña debe tener al menos 6 caracteres'); return; }
+      try{
+        await auth.signInWithEmailAndPassword(curUser.email, op);
+        await curUser.updatePassword(np);
+        toast('Contraseña cambiada ✅'); modal.remove();
+      }catch(err){ toast(traducirError(err.message)); }
+    };
+  });
 }
 
 function openEditProfile(){

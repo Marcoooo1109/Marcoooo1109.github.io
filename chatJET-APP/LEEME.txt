@@ -3,7 +3,7 @@ CHATJET — Guia de instalacion
 
 QUE HAY EN ESTE ZIP
 -------------------
-1. chatjet.html          -> la app completa (un solo archivo, todo incluido)
+1. chatJET-APP.html      -> la app completa (un solo archivo, todo incluido)
 2. REGLAS-FIRESTORE.txt  -> las reglas de Firestore (tus reservas + ChatJET)
 3. LEEME.txt             -> este archivo
 
@@ -18,35 +18,31 @@ PASOS EN FIREBASE (5 minutos)
 3. Authentication -> Settings -> Dominios autorizados:
    anade el dominio donde publiques la web (por ejemplo perlora.eu).
 
-4. SUBIR A TU HOSTING OVH: sube chatjet.html (renombrado a
+4. SUBIR A TU HOSTING OVH: sube chatJET-APP.html (renombrado a
    index.html si quieres que sea la pagina principal de la carpeta)
    o ablo con doble clic desde tu ordenador.
 
-IMPORTANTE
-----------
-- El codigo JET-XXXXXX de cada persona se genera cuando esa
-  persona INICIA SESION en ChatJET.
-- Al escribir un codigo en "+ Nuevo chat" se comprueba solo y al
-  pulsar el boton veras el progreso paso a paso. Si falla, el
-  error exacto se queda escrito en ROJO en la ventana.
-- Al crear un chat la app NO comprueba antes si existe (eso esta
-  prohibido por las reglas): lo crea con set+merge directamente.
-- Si un oyente de chats/mensajes da error (p.ej. al publicar
-  reglas), la app reintenta sola cada 5 segundos.
-- Esta version NO necesita indices en Firestore.
-
-COMO FUNCIONA
--------------
-- Navegacion con la barra inferior: Chats, Estados y Perfil.
-- Tu codigo esta en: Perfil, en la ventana del boton +, y en la
-  ventana que sale al registrarte.
+FUNCIONES PRINCIPALES
+---------------------
+- La sesion se mantiene iniciada en cada dispositivo: solo tienes
+  que iniciar sesion UNA vez por dispositivo/navegador.
+- El codigo JET-XXXXXX se genera al iniciar sesion por primera vez.
+- Al escribir un codigo en "+ Nuevo chat" se comprueba solo y el
+  progreso se ve paso a paso en la ventana.
+- Ticks de mensaje: 1 palomita = enviado; 2 grises = entregado en
+  el dispositivo del receptor; 2 ROJAS = leido.
+- Perfil: editar perfil (foto, nombre, cumpleanos, bio) y
+  "Usuario y contrasena" (cambiar tu nombre de usuario y tu
+  contrasena, pidiendo la actual por seguridad).
 - En el chat: Adjuntar foto (clip), Hacer foto con la camara,
   Responder, Reaccionar con emojis, Guardar (estrella), Copiar,
   Eliminar.
 - Fotos de un solo uso: eliges al enviar si es "normal" o "de un
   solo uso" (desaparece de la base de datos cuando la ve).
 - Estados: texto o foto, caducan a las 24 horas, ves quien lo miro.
-- Color del tema: boton de la paleta en la barra superior.
+- Color del tema: boton de la gota de color en la barra superior
+  (azul por defecto).
+- Esta version NO necesita indices en Firestore.
 
 NOTAS
 -----
@@ -55,4 +51,4 @@ NOTAS
 - Las fotos se comprimen y se guardan dentro de Firestore, no
   necesitas Firebase Storage.
 - Si un dia regeneras la API key en la consola, actualiza el bloque
-  FIREBASE_CONFIG al principio del <script> de chatjet.html.
+  FIREBASE_CONFIG al principio del <script> de chatJET-APP.html.
