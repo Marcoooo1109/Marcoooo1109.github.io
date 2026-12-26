@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatJET · Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#eef2f7;color:#111b21}
+header{background:linear-gradient(135deg,#2f6fd0,#3b82f6);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-wrap:wrap;gap:8px}
+header h1{font-size:20px;margin:0;display:flex;gap:10px;align-items:center}
+.badge-admin{background:#fff;color:#2f6fd0;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600}
+.btn-primary{background:#3b82f6;color:#fff}
+.btn-ghost{background:#e7edf5;color:#111b21}
+.copy-btn{background:#e8f0fe;color:#1d4ed8;border-radius:8px;padding:3px 10px;font-size:12px}
+.edit-btn{background:#fff3cd;color:#8a6d00;border-radius:8px;padding:3px 10px;font-size:12px}
+button:active{transform:scale(.97)}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px auto;max-width:1000px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #eef2f7}
+th{color:#667781;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+tr:hover td{background:#f5f9ff}
+code{background:#e8f0fe;color:#1d4ed8;padding:2px 8px;border-radius:8px;font-weight:700;font-family:"Roboto Mono",monospace}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1;min-width:140px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);text-align:center}
+.stat b{display:block;font-size:26px;color:#2f6fd0}
+.stat span{color:#667781;font-size:13px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 10% -10%,rgba(255,255,255,.14),transparent 60%),linear-gradient(135deg,#3b82f6,#111b21 85%)}
+.login-card{background:#fff;border-radius:18px;padding:34px;width:min(92vw,380px);box-shadow:0 20px 50px rgba(0,0,0,.3);border-top:6px solid #3b82f6}
+.login-card h1{text-align:center;font-size:26px;margin:0 0 4px}
+.login-card p{text-align:center;color:#667781;font-size:13px;margin-top:0}
+input{width:100%;padding:11px;border:1px solid #ccd6df;border-radius:10px;font-size:15px;margin-top:8px;font-family:inherit}
+input:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+#msg{color:#e74c3c;font-size:13px;min-height:18px;text-align:center}
+.hidden{display:none!important}
+.muted{color:#667781;font-size:12px}
+#editRow td{background:#fffbea}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <h1>💬 ChatJET <span style="font-size:14px;color:#667781">Admin</span></h1>
+    <p>Panel de administración</p>
+    <input id="le" type="email" placeholder="Correo del administrador" autocomplete="username">
+    <input id="lp" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <div id="msg"></div>
+    <button class="btn-primary" id="loginBtn" style="width:100%;margin-top:10px">Entrar</button>
+  </div>
+</div>
+
+<div id="panel" class="hidden">
+  <header>
+    <h1>💬 ChatJET <span class="badge-admin">ADMIN</span></h1>
+    <div style="display:flex;gap:8px">
+      <button class="btn-ghost" id="reloadBtn">Actualizar</button>
+      <button class="btn-ghost" id="logoutBtn">Salir</button>
+    </div>
+  </header>
+
+  <div style="max-width:1000px;margin:0 auto;padding:0 12px">
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><b id="sUsers">…</b><span>Usuarios</span></div>
+      <div class="stat"><b id="sChats">…</b><span>Chats</span></div>
+      <div class="stat"><b id="sMsgs">…</b><span>Mensajes</span></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">👥 Usuarios</h3>
+      <p class="muted">Con el botón "cambiar" puedes modificar el código JET de cualquier usuario (se comprueba que el nuevo no esté cogido).</p>
+      <table id="usersTable"><thead><tr><th>Nombre</th><th>Usuario</th><th>Código</th><th>Alta</th><th>Acciones</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">💬 Chats (quién habla con quién)</h3>
+      <table id="chatsTable"><thead><tr><th>Participantes</th><th>Último mensaje</th><th>Fecha</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99"></div>
+
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCwF4fFO6YlMDyVoIb27FDSRCou1BiChK4",
+  authDomain: "trattoria-farroni.firebaseapp.com",
+  projectId: "trattoria-farroni",
+  storageBucket: "trattoria-farroni.firebasestorage.app",
+  messagingSenderId: "705946344032",
+  appId: "1:705946344032:web:381b41d1767ead53fb8105"
+};
+const ADMIN_EMAIL = 'marcofarroni12@gmail.com'; // el unico administrador
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth=firebase.auth(), db=firebase.firestore();
+const $=id=>document.getElementById(id);
+let me=null;
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.opacity=1; setTimeout(()=>el.style.opacity=0,2600); }
+function esc(s){ return (s||'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(ts){ if(!ts) return '-'; const d=new Date(ts); return d.toLocaleDateString('es')+' '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}); }
+
+$('loginBtn').onclick=async()=>{
+  const e=$('le').value.trim().toLowerCase(), p=$('lp').value;
+  if(e!==ADMIN_EMAIL){ $('msg').textContent='Ese correo no es el del administrador.'; return; }
+  if(!p){ $('msg').textContent='Pon la contraseña'; return; }
+  try{
+    await auth.signInWithEmailAndPassword(e, p); // el resto en onAuthStateChanged
+  }catch(err){
+    $('msg').textContent = err.message.includes('invalid-credential') ? 'Correo o contraseña incorrectos' : err.message;
+  }
+};
+$('lp').addEventListener('keydown',e=>{ if(e.key==='Enter') $('loginBtn').click(); });
+$('logoutBtn').onclick=()=>auth.signOut();
+$('reloadBtn').onclick=()=>loadAll();
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){ $('panel').classList.add('hidden'); $('login').classList.remove('hidden'); me=null; return; }
+  if((user.email||'').toLowerCase()!==ADMIN_EMAIL){
+    await auth.signOut();
+    $('msg').textContent='Esta cuenta no es administradora.';
+    return;
+  }
+  me={uid:user.uid, email:user.email};
+  $('login').classList.add('hidden'); $('panel').classList.remove('hidden');
+  loadAll();
+});
+
+async function loadAll(){
+  // usuarios
+  const us=await db.collection('users').get();
+  $('sUsers').textContent=us.size;
+  const tb=$('usersTable').querySelector('tbody'); tb.innerHTML='';
+  us.forEach(d=>{
+    const u=d.data();
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${esc(u.name||u.username||'—')}</td>
+      <td>@${esc(u.username||'')}</td>
+      <td><code>${esc(u.code||'sin código')}</code> <button class="copy-btn" data-code="${esc(u.code||'')}">copiar</button></td>
+      <td>${fmtDate(u.createdAt)}</td>
+      <td><button class="edit-btn" data-uid="${d.id}">cambiar código</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('.copy-btn').forEach(b=>b.onclick=()=>{ navigator.clipboard.writeText(b.dataset.code); toast('Código copiado 📋'); });
+  tb.querySelectorAll('.edit-btn').forEach(b=>b.onclick=()=>editCode(b.dataset.uid));
+  // chats
+  const cs=await db.collection('chats').get();
+  $('sChats').textContent=cs.size;
+  const ct=$('chatsTable').querySelector('tbody'); ct.innerHTML='';
+  let totalMsgs=0;
+  for(const d of cs.docs){
+    const c=d.data();
+    const names=(c.users||[]).map(uid=>{
+      const p=c['p_'+uid]||{};
+      return esc(p.name||p.username||uid.slice(0,6));
+    }).join(' ↔ ');
+    const nb=await d.ref.collection('messages').get();
+    totalMsgs+=nb.size;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${names}</td><td>${esc(c.lastTxt||'(sin mensajes)')}</td><td>${fmtDate(c.lastTs)}</td>`;
+    ct.appendChild(tr);
+  }
+  $('sMsgs').textContent=totalMsgs;
+}
+
+async function editCode(uid){
+  const nc=prompt('Nuevo código JET para este usuario (formato JET-XXXXXX):');
+  if(!nc) return;
+  const code=nc.trim().toUpperCase();
+  if(!/^JET-[A-Z0-9]{6}$/.test(code)){ toast('Formato no válido: usa JET-XXXXXX'); return; }
+  try{
+    const dup=await db.collection('users').where('code','==',code).get();
+    if(!dup.empty){ toast('Ese código ya lo tiene otra persona'); return; }
+    await db.collection('users').doc(uid).update({code});
+    toast('Código cambiado a '+code+' ✅');
+    loadAll();
+  }catch(e){ toast('Error: '+e.message); }
+}
+</script>
+</body>
+</html>

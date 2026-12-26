@@ -3,44 +3,49 @@ CHATJET — Guia de instalacion
 
 QUE HAY EN ESTE ZIP
 -------------------
-1. chatJET-APP.html      -> la app completa (un solo archivo, todo incluido)
-2. REGLAS-FIRESTORE.txt  -> las reglas de Firestore (tus reservas + ChatJET)
-3. LEEME.txt             -> este archivo
+1. chatJET-APP.html      -> la app de chat (un solo archivo, todo incluido)
+2. admin-JET.html       -> panel de administracion (solo para ti)
+3. REGLAS-FIRESTORE.txt  -> las reglas de Firestore (reservas + ChatJET + admin)
+4. LEEME.txt             -> este archivo
 
-PASOS EN FIREBASE (5 minutos)
------------------------------
-1. Consola Firebase -> Authentication -> Sign-in method:
-   activa "Correo electronico/contrasena" (Email/Password).
+PASOS EN FIREBASE (solo uno)
+----------------------------
+Firestore Database -> Pestana "Reglas" -> borra todo, pega el
+contenido de REGLAS-FIRESTORE.txt -> Publicar.
 
-2. Firestore Database -> Pestana "Reglas" -> borra todo, pega el
-   contenido de REGLAS-FIRESTORE.txt -> Publicar.
+El administrador NO se configura en la consola: las reglas ya
+incluyen que el admin es la cuenta marcofarroni12@gmail.com (la
+duena del proyecto). Si algun dia quieres cambiar el admin, edita
+el correo dentro de isAdmin() en las reglas y en ADMIN_EMAIL en
+admin-JET.html.
 
-3. Authentication -> Settings -> Dominios autorizados:
-   anade el dominio donde publiques la web (por ejemplo perlora.eu).
+CONSEJO DE SEGURIDAD: no subas admin-JET.html a una carpeta publica
+de tu hosting sin mas; guardalo en tu ordenador. El panel pide tu
+contrasena, pero mejor que ni exista la pagina en publico.
 
-4. SUBIR A TU HOSTING OVH: sube chatJET-APP.html (renombrado a
-   index.html si quieres que sea la pagina principal de la carpeta)
-   o ablo con doble clic desde tu ordenador.
+EL PANEL DE ADMIN (admin-JET.html)
+----------------------------------
+- Entras con el correo del administrador y su contrasena.
+- Ves: total de usuarios, chats y mensajes; tabla de usuarios
+  (nombre, @usuario, codigo JET con boton de copiar, fecha de alta);
+  tabla de chats (quien habla con quien, ultimo mensaje, fecha).
+- Boton "cambiar codigo" en cada usuario: el admin puede cambiar el
+  codigo JET de cualquiera (comprobando que el nuevo no este cogido).
+- No puede leer el contenido de los mensajes ni borrar nada.
 
-FUNCIONES PRINCIPALES
----------------------
-- La sesion se mantiene iniciada en cada dispositivo: solo tienes
-  que iniciar sesion UNA vez por dispositivo/navegador.
+COMO FUNCIONA LA APP
+--------------------
+- La sesion se mantiene iniciada en cada dispositivo.
 - El codigo JET-XXXXXX se genera al iniciar sesion por primera vez.
 - Al escribir un codigo en "+ Nuevo chat" se comprueba solo.
-- Ticks de mensaje: 1 palomita = enviado; 2 grises = entregado;
-  2 ROJAS = leido.
-- Al enviar, la caja de texto se limpia inmediatamente; si el
-  envio falla, sale el aviso con el error exacto.
-- La lista de chats solo se redibuja cuando cambia algo visible
-  (mensaje nuevo, no leidos): sin parpadeos ni movimientos.
-- Fotos de un solo uso: se muestran como "1 Foto"; al abrirla se
-  ve una vez y pasa a "Abierto".
-- Perfil: editar perfil y "Usuario y contrasena".
-- En el chat: Adjuntar foto, Hacer foto, Responder, Reaccionar,
-  Guardar, Copiar, Eliminar.
+- Ticks: 1 palomita = enviado; 2 grises = entregado; 2 ROJAS = leido.
+- Al enviar, la caja se limpia al instante; si falla, sale el error.
+- Fotos de un solo uso: "1 Foto"; al abrirla se ve una vez y pasa
+  a "Abierto".
+- La lista de chats solo se redibuja cuando cambia algo visible.
 - Estados: texto o foto, caducan a las 24 horas.
-- Color del tema: gota de color en la barra superior (azul por defecto).
+- Color del tema: gota de color en la barra superior (azul).
+- Esta version NO necesita indices en Firestore.
 
 NOTAS
 -----
@@ -49,4 +54,4 @@ NOTAS
 - Las fotos se comprimen y se guardan dentro de Firestore, no
   necesitas Firebase Storage.
 - Si un dia regeneras la API key en la consola, actualiza el bloque
-  FIREBASE_CONFIG al principio del <script> de chatJET-APP.html.
+  FIREBASE_CONFIG en ambos html (app y admin).

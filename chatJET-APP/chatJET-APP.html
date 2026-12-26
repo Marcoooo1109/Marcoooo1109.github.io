@@ -482,7 +482,7 @@ const chatIdOf = peerUid => [me.uid, peerUid].sort().join('_');
 
 /* ---------- Añadir contacto por código ---------- */
 function openAddContact(){
-  openModal(`<h3>➕ Nuevo chat</h3>
+  openModal(`<h3> + Nuevo chat</h3>
     <div style="text-align:center;margin-bottom:12px">
       <span style="font-size:12px;color:var(--muted)">Tu código (compártelo para que te añadan):</span><br>
       <span class="code-chip" id="myCodeHere">${esc(me.code||'...')}</span>
