@@ -777,7 +777,7 @@ async function sendMessage(text, img, once, audioObj){
   $('msgInput').value=''; $('msgInput').style.height='auto';
   const myReply=replyTo; replyTo=null; $('replyBar').classList.add('hidden');
   try{
-    const row={chat_id:currentChatId, sender:me.id, text:text||'', img:img||null, once:!!once, ts:Date.now(), reply:myReply||null, read_by:[me.id]};
+    const row={chat_id:currentChatId, sender:me.id, text:text||'', img:img||null, once:!!once, reply:myReply||null, read_by:[me.id]};
     if(audioObj){ row.audio=audioObj.audio; row.audio_dur=audioObj.dur; }
     const {data:m,error}=await sb.from('messages').insert(row).select().single();
     if(error) throw error;
