@@ -34,10 +34,8 @@ service cloud.firestore {
     }
 
     match /chats/{chatId} {
-      // Leer/editar/borrar: solo si ya eres participante del chat
       allow read, update, delete: if request.auth != null
           && request.auth.uid in resource.data.users;
-      // Crear: request.resource (el documento NUEVO) es el valido en create
       allow create: if request.auth != null
           && request.auth.uid in request.resource.data.users;
 
@@ -51,7 +49,6 @@ service cloud.firestore {
       allow read, write: if request.auth != null;
     }
 
-    // Todo lo demas sigue bloqueado
     match /{document=**} {
       allow read, write: if false;
     }

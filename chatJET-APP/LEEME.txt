@@ -27,22 +27,20 @@ FUNCIONES PRINCIPALES
 - La sesion se mantiene iniciada en cada dispositivo: solo tienes
   que iniciar sesion UNA vez por dispositivo/navegador.
 - El codigo JET-XXXXXX se genera al iniciar sesion por primera vez.
-- Al escribir un codigo en "+ Nuevo chat" se comprueba solo y el
-  progreso se ve paso a paso en la ventana.
-- Ticks de mensaje: 1 palomita = enviado; 2 grises = entregado en
-  el dispositivo del receptor; 2 ROJAS = leido.
-- Perfil: editar perfil (foto, nombre, cumpleanos, bio) y
-  "Usuario y contrasena" (cambiar tu nombre de usuario y tu
-  contrasena, pidiendo la actual por seguridad).
-- En el chat: Adjuntar foto (clip), Hacer foto con la camara,
-  Responder, Reaccionar con emojis, Guardar (estrella), Copiar,
-  Eliminar.
-- Fotos de un solo uso: eliges al enviar si es "normal" o "de un
-  solo uso" (desaparece de la base de datos cuando la ve).
-- Estados: texto o foto, caducan a las 24 horas, ves quien lo miro.
-- Color del tema: boton de la gota de color en la barra superior
-  (azul por defecto).
-- Esta version NO necesita indices en Firestore.
+- Al escribir un codigo en "+ Nuevo chat" se comprueba solo.
+- Ticks de mensaje: 1 palomita = enviado; 2 grises = entregado;
+  2 ROJAS = leido.
+- Al enviar, la caja de texto se limpia inmediatamente; si el
+  envio falla, sale el aviso con el error exacto.
+- La lista de chats solo se redibuja cuando cambia algo visible
+  (mensaje nuevo, no leidos): sin parpadeos ni movimientos.
+- Fotos de un solo uso: se muestran como "1 Foto"; al abrirla se
+  ve una vez y pasa a "Abierto".
+- Perfil: editar perfil y "Usuario y contrasena".
+- En el chat: Adjuntar foto, Hacer foto, Responder, Reaccionar,
+  Guardar, Copiar, Eliminar.
+- Estados: texto o foto, caducan a las 24 horas.
+- Color del tema: gota de color en la barra superior (azul por defecto).
 
 NOTAS
 -----

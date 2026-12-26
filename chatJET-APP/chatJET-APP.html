@@ -57,11 +57,11 @@ header#topbar .grow{flex:1}
 .empty{padding:60px 20px;text-align:center;color:var(--muted)}
 /* ============ CHAT VIEW ============ */
 #chatView{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:50}
-#chatHeader{background:var(--header);color:#6adbe6;padding:8px 12px;display:flex;align-items:center;gap:10px}
+#chatHeader{background:var(--header);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px}
 #chatHeader .avatar{width:38px;height:38px;font-size:16px}
 #chatHeader .cname{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #messages{flex:1;overflow-y:auto;padding:16px 8% 10px}
-.msg{max-width:65%;margin-bottom:6px;padding:6px 9px 3px;border-radius:22px;position:relative;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.08);width:fit-content;word-wrap:break-word}
+.msg{max-width:65%;margin-bottom:6px;padding:6px 9px 3px;border-radius:8px;position:relative;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.08);width:fit-content;word-wrap:break-word}
 .msg.out{margin-left:auto;background:var(--bubble-out);border-top-right-radius:3px}
 .msg.in{background:var(--bubble-in);border-top-left-radius:3px}
 .msg .sender{font-size:12px;color:var(--accent);font-weight:700;margin-bottom:2px}
@@ -71,7 +71,7 @@ header#topbar .grow{flex:1}
 .msg .oncebox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.06);padding:10px;border-radius:6px;cursor:pointer;font-weight:600}
 .msg .time{font-size:11px;color:var(--muted);text-align:right;margin-top:2px;display:flex;gap:4px;justify-content:flex-end;align-items:center}
 .tick{color:#b7c2c9} .tick.delivered{color:var(--muted)} .tick.read{color:#e74c3c}
-.msg .react{position:absolute;bottom:-10px;background:#4ca5d8;border:1px solid #e9edef;border-radius:10px;padding:0 6px;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.msg .react{position:absolute;bottom:-10px;background:#fff;border:1px solid #e9edef;border-radius:10px;padding:0 6px;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
 .msg.out .react{right:6px}.msg.in .react{left:6px}
 .msg .actions{position:absolute;top:-6px;right:-4px;background:var(--panel);border:1px solid #e0e0e0;border-radius:14px;display:none;gap:0;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:5}
 .msg:hover .actions{display:flex}
@@ -110,16 +110,17 @@ header#topbar .grow{flex:1}
 .viewer-list b{color:var(--accent);cursor:pointer}
 /* toast */
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+/* animacion "escribiendo..." */
+.typing-dots{display:inline-flex;gap:3px;align-items:center;margin-left:4px}
+.typing-dots i{width:5px;height:5px;background:currentColor;border-radius:50%;animation:blink 1.1s infinite}
+.typing-dots i:nth-child(2){animation-delay:.18s}.typing-dots i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
 #toast.show{opacity:1}
 #viewerImgWrap{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;display:flex;align-items:center;justify-content:center}
 #viewerImgWrap img{max-width:96vw;max-height:96vh}
 video#camPreview{width:100%;border-radius:8px;background:#000}
 .swatch-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .swatch{width:32px;height:32px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 0 1px #ccc}
-.typing-dots{display:inline-flex;gap:3px;align-items:center;margin-left:4px}
-.typing-dots i{width:5px;height:5px;background:currentColor;border-radius:50%;animation:blink 1.1s infinite}
-.typing-dots i:nth-child(2){animation-delay:.18s}.typing-dots i:nth-child(3){animation-delay:.36s}
-@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
 </style>
 <style>
 /* ====== RETOQUE DE DISEÑO ====== */
@@ -144,8 +145,7 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
 #content::-webkit-scrollbar-thumb,#messages::-webkit-scrollbar-thumb{background:#c5d0d3;border-radius:8px}
 #content::-webkit-scrollbar-track,#messages::-webkit-scrollbar-track{background:transparent}
 /* Lista de chats */
-.chat-item{transition:background .15s, transform .12s}
-.chat-item:hover{transform:translateX(2px)}
+.chat-item{transition:background .15s}
 .chat-item .name{font-weight:650}
 .avatar{box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 /* Burbujas */
@@ -209,7 +209,7 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
   <div id="chatHeader">
     <button class="icon-btn" id="chatBack"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="avatar" id="chatAvatar"></div>
-        <div class="cname"><span id="chatName"></span><div id="chatStatus" style="font-size:12px;font-weight:400;opacity:.9"></div></div>
+    <div class="cname"><span id="chatName"></span><div id="chatStatus" style="font-size:12px;font-weight:400;opacity:.9"></div></div>
     <button class="icon-btn" id="chatViewProfile"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg></button>
   </div>
   <div id="messages"></div>
@@ -375,24 +375,6 @@ let me = null, meUnsub = null, chatsUnsub = null, msgUnsub = null;
 let currentChatId = null, currentPeer = null;
 let lastMsgs = [], currentChatData = null, chatDocUnsub = null;
 let typingTimer = null, lastTypingSent = 0;
-function setTyping(){
-  if(!currentChatId) return;
-  const now=Date.now();
-  if(now-lastTypingSent<1200) return;
-  lastTypingSent=now;
-  db.collection('chats').doc(currentChatId).set({['typing_'+me.uid]:now},{merge:true}).catch(()=>{});
-}
-function peerIsTyping(chatData, peerUid){
-  if(!chatData) return false;
-  const t=chatData['typing_'+peerUid]||0;
-  return t && (Date.now()-t<4000);
-}
-function updateTypingUI(){
-  const el=$('chatStatus'); if(!el||!currentPeer) return;
-  if(peerIsTyping(currentChatData,currentPeer.uid))
-    el.innerHTML='escribiendo<span class="typing-dots"><i></i><i></i><i></i></span>';
-  else el.textContent='';
-}
 let replyTo = null; // {id, from, name, snip}
 let camStream = null;
 
@@ -426,7 +408,7 @@ auth.onAuthStateChanged(async user => {
     });
     listenChats();
   } else {
-    if(meUnsub) meUnsub(); if(chatsUnsub) chatsUnsub(); if(msgUnsub) msgUnsub(); if(chatDocUnsub) chatDocUnsub();
+    if(meUnsub) meUnsub(); if(chatsUnsub) chatsUnsub(); if(msgUnsub) msgUnsub(); if(chatDocUnsub) chatDocUnsub(); if(typingTimer) clearInterval(typingTimer);
     me=null; $('authScreen').classList.remove('hidden'); $('mainScreen').classList.add('hidden');
   }
 });
@@ -448,6 +430,7 @@ function renderTab(){
 
 /* ================= CHATS (lista) ================= */
 let chatDocs = [];
+let lastChatsKey = '';
 function listenChats(){
   if(chatsUnsub) chatsUnsub();
   chatDocs=[];
@@ -461,7 +444,9 @@ function listenChats(){
       if((ch.lastTs||0) > (ch['dts_'+me.uid]||0))
         db.collection('chats').doc(ch.id).set({['dts_'+me.uid]:Date.now()},{merge:true}).catch(()=>{});
     });
-    if(activeTab==='chats') renderChats();
+    // redibujar la lista SOLO si algo visible cambia (evita parpadeos y movimientos)
+    const rkey = JSON.stringify(chatDocs.map(ch=>({id:ch.id, ts:ch.lastTs, t:ch.lastTxt, u:(ch.unread||{})[me.uid]||0})));
+    if(rkey!==lastChatsKey){ lastChatsKey=rkey; if(activeTab==='chats') renderChats(); }
   }, err => {
     console.warn(err);
     toast('⚠️ Error al cargar chats: '+err.message+' — reintentando…');
@@ -481,7 +466,7 @@ function renderChats(){
       ${avatarHTML(p.photo, p.name||p.username)}
       <div class="meta">
         <div class="row1"><span class="name">${esc(p.name||p.username||'Usuario')}</span><span class="time">${fmtTime(ch.lastTs)}</span></div>
-        <div class="row1"><span class="prev">${peerIsTyping(ch, peerUid)?'<i style="color:var(--accent)">escribiendo…</i>':esc(ch.lastTxt||'')}</span>${unread?`<span class="badge">${unread}</span>`:''}</div>
+        <div class="row1"><span class="prev">${esc(ch.lastTxt||'')}</span>${unread?`<span class="badge">${unread}</span>`:''}</div>
       </div></div>`;
   }).join('');
   c.querySelectorAll('.chat-item').forEach(el=>el.onclick=()=>{
@@ -577,9 +562,16 @@ function loadChat(chatId, peer, show){
   $('chatAvatar').innerHTML = peer.photo?`<img src="${peer.photo}" alt="">`:esc((peer.username||'?')[0].toUpperCase());
   if(show){ $('chatView').classList.remove('hidden'); $('messages').innerHTML=''; }
   $('replyBar').classList.add('hidden');
-    if(msgUnsub) msgUnsub(); if(chatDocUnsub) chatDocUnsub(); if(typingTimer) clearInterval(typingTimer);
-  chatDocUnsub = db.collection('chats').doc(chatId).onSnapshot(d => { currentChatData = d.data()||{}; renderMessages(lastMsgs); updateTypingUI(); });
-  typingTimer = setInterval(updateTypingUI, 1000);
+  if(msgUnsub) msgUnsub(); if(chatDocUnsub) chatDocUnsub(); if(typingTimer) clearInterval(typingTimer);
+  chatDocUnsub = db.collection('chats').doc(chatId).onSnapshot(d => {
+    const prev = currentChatData; currentChatData = d.data()||{};
+    // redibujar SOLO si cambia algo que afecta a los ticks
+    if(prev && currentPeer){
+      const prevDts = prev['dts_'+currentPeer.uid]||0;
+      const newDts = currentChatData['dts_'+currentPeer.uid]||0;
+      if(prevDts !== newDts) renderMessages(lastMsgs);
+    }
+  });
   msgUnsub = db.collection('chats').doc(chatId).collection('messages').orderBy('ts','asc').limitToLast(300)
     .onSnapshot(snap => { renderMessages(snap.docs.map(d=>({id:d.id,...d.data()}))); markRead(); },
       err => { console.warn(err); toast('⚠️ Error al cargar mensajes: '+err.message); });
@@ -598,7 +590,6 @@ function markRead(){
   }).catch(()=>{});
 }
 $('chatBack').onclick = ()=>{ if(msgUnsub) msgUnsub(); msgUnsub=null; if(chatDocUnsub) chatDocUnsub(); chatDocUnsub=null; if(typingTimer) clearInterval(typingTimer); typingTimer=null;
-  if(currentChatId) db.collection('chats').doc(currentChatId).set({['typing_'+me.uid]:firebase.firestore.FieldValue.delete()},{merge:true}).catch(()=>{});
   $('chatView').classList.add('hidden'); currentChatId=null; currentChatData=null; lastMsgs=[]; renderChats(); };
 $('chatViewProfile').onclick = ()=> openProfileModal(currentPeer, false);
 
@@ -622,9 +613,9 @@ function renderMsg(m){
   let body='';
   if(m.deleted) body='<i style="color:var(--muted)">🚫 Este mensaje fue eliminado</i>';
   else if(m.once){
-    if(out){ body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto ${m.viewedBy&&m.viewedBy.length?' — abierta':''}</div>`; }
-    else if(m.viewedBy && m.viewedBy.includes(me.uid)){ body=`<div class="oncebox" style="opacity:.55">📷 La foto ya fue vista (ha desaparecido)</div>`; }
-    else { body=`<div class="oncebox" data-open="${m.id}">1 Foto</div>`; }
+    if(out){ body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto${m.viewedBy&&m.viewedBy.length?' · Abierto':''}</div>`; }
+    else if(m.viewedBy && m.viewedBy.includes(me.uid)){ body=`<div class="oncebox" style="opacity:.55">📷 Abierto</div>`; }
+    else { body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto</div>`; }
   }
   else if(m.img){ body=`<img class="photo" src="${m.img}" data-viewimg="${m.img}" alt="foto">`; }
   else { body=`<div style="white-space:pre-wrap">${esc(m.text)}</div>`; }
@@ -701,22 +692,28 @@ $('replyCancel').onclick=()=>{replyTo=null;$('replyBar').classList.add('hidden')
 /* ---------- Enviar ---------- */
 $('btnSend').onclick=()=>sendMessage($('msgInput').value.trim(), null, false);
 $('msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('btnSend').click();} });
-$('msgInput').addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(110,this.scrollHeight)+'px'; setTyping(); });
+$('msgInput').addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(110,this.scrollHeight)+'px'; });
 
 async function sendMessage(text, img, once){
   if(!text && !img) return;
-  const msg={ from:me.uid, ts:Date.now(), text:text||'', deleted:false };
-  if(img){ msg.img=img; msg.once=!!once; }
-  if(replyTo) msg.replyTo=replyTo;
-  await db.collection('chats').doc(currentChatId).collection('messages').add(msg);
-    await db.collection('chats').doc(currentChatId).set({
-    lastTs:Date.now(),
-    lastTxt: once?'📷 1 Foto' : (img?'📷 Foto':text),
-    unread:{[currentPeer.uid]:firebase.firestore.FieldValue.increment(1)},
-    ['typing_'+me.uid]: firebase.firestore.FieldValue.delete()
-  },{merge:true});
+  // limpiar la caja INMEDIATAMENTE (aunque luego falle el envio, ya lo avisamos)
   $('msgInput').value=''; $('msgInput').style.height='auto';
-  replyTo=null; $('replyBar').classList.add('hidden');
+  const myReply = replyTo; replyTo=null;
+  const rb=$('replyBar'); if(rb) rb.classList.add('hidden');
+  try{
+    const msg={ from:me.uid, ts:Date.now(), text:text||'', deleted:false };
+    if(img){ msg.img=img; msg.once=!!once; }
+    if(myReply) msg.replyTo=myReply;
+    await db.collection('chats').doc(currentChatId).collection('messages').add(msg);
+    await db.collection('chats').doc(currentChatId).set({
+      lastTs:Date.now(),
+      lastTxt: once?'📷 1 Foto' : (img?'📷 Foto':text),
+      unread:{[currentPeer.uid]:firebase.firestore.FieldValue.increment(1)}
+    },{merge:true});
+  }catch(e){
+    console.error(e);
+    toast('No se pudo enviar: '+e.message);
+  }
 }
 
 /* ---------- Adjuntar foto ---------- */
