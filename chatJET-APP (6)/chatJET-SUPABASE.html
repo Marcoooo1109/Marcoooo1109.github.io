@@ -733,6 +733,256 @@ $('btnColor').onclick=()=>{
   const w=openModal(`<h3>🎨 Color del tema</h3><div class="swatch-row">${THEMES.map((t,i)=>`<div class="swatch" data-t="${i}" style="background:${t[0]}"></div>`).join('')}</div>`);
   w.querySelectorAll('.swatch').forEach(s=>s.onclick=()=>{ applyTheme(parseInt(s.dataset.t)); w.remove(); });
 };
+/* ============ AÑADIDO: AUDIOS + ESTADOS + AJUSTES + CONTACTOS ============ */
+
+/* ---------- 1) AUDIOS: botón micro y grabación ---------- */
+const micBtn=document.createElement('button');
+micBtn.className='ghost'; micBtn.title='Grabar audio';
+micBtn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+$('composer').insertBefore(micBtn,$('btnSend'));
+let mediaRec=null, recChunks=[], recStart=0, recTimer=null, recSend=false;
+micBtn.onclick=async()=>{
+  if(mediaRec){ // 2º clic: enviar
+    clearInterval(recTimer); recSend=true;
+    const m=mediaRec; mediaRec=null; m.stop(); $('recBar').remove(); return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRec=new MediaRecorder(stream); recChunks=[]; recSend=false; recStart=Date.now();
+    mediaRec.ondataavailable=e=>recChunks.push(e.data);
+    mediaRec.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      if(!recSend) return;
+      const blob=new Blob(recChunks,{type:'audio/webm'});
+      const r=new FileReader();
+      r.onload=()=>{ sendMessage('',null,false,{audio:r.result,dur:Math.max(1,Math.round((Date.now()-recStart)/1000))}); };
+      r.readAsDataURL(blob);
+    };
+    mediaRec.start();
+    const bar=document.createElement('div'); bar.id='recBar';
+    bar.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fdecea;font-size:14px';
+    bar.innerHTML='<span style="width:10px;height:10px;background:#e74c3c;border-radius:50%;animation:blink 1s infinite"></span><b id="recTime">0:00</b><span style="color:#667781">Grabando… pulsa otra vez el micro para enviar</span><button id="recCancel" style="margin-left:auto;border:none;background:none;font-size:18px">✕</button>';
+    $('composer').parentNode.insertBefore(bar,$('composer'));
+    $('recCancel').onclick=()=>{ clearInterval(recTimer); mediaRec.stop(); mediaRec=null; bar.remove(); };
+    recTimer=setInterval(()=>{ const s=Math.floor((Date.now()-recStart)/1000); const el=$('recTime'); if(el) el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); },500);
+  }catch(e){ toast('Micrófono no disponible'); }
+};
+function fmtDur(s){ return Math.floor((s||0)/60)+':'+String((s||0)%60).padStart(2,'0'); }
+const audioPlayers=new Map();
+
+/* sendMessage CON AUDIO (sustituye al anterior) ---------- */
+async function sendMessage(text, img, once, audioObj){
+  if(!text && !img && !audioObj) return;
+  if(!currentChatId) return;
+  $('msgInput').value=''; $('msgInput').style.height='auto';
+  const myReply=replyTo; replyTo=null; $('replyBar').classList.add('hidden');
+  try{
+    const row={chat_id:currentChatId, sender:me.id, text:text||'', img:img||null, once:!!once, ts:Date.now(), reply:myReply||null, read_by:[me.id]};
+    if(audioObj){ row.audio=audioObj.audio; row.audio_dur=audioObj.dur; }
+    const {data:m,error}=await sb.from('messages').insert(row).select().single();
+    if(error) throw error;
+    if(!msgs.find(x=>x.id===m.id)) msgs.push(m);
+    renderMessages();
+    $('messages').scrollTop=$('messages').scrollHeight;
+    const cd=currentChatDoc||{};
+    const unread={...(cd.unread||{})};
+    if(currentPeer) unread[currentPeer]=(unread[currentPeer]||0)+1;
+    const lt=audioObj?'🎤 Audio':(once?'📷 1 Foto':(img?'📷 Foto':text));
+    await sb.from('chats').update({last_ts:Date.now(),last_txt:lt,unread}).eq('id',currentChatId);
+    currentChatDoc={...cd,unread,last_ts:Date.now(),last_txt:lt,last_seen:{...(cd.last_seen||{}),[me.id]:Date.now()}};
+  }catch(e){ toast('No se pudo enviar: '+(e.message||e)); }
+}
+
+/* renderMessages CON BURBUJAS DE AUDIO (sustituye al anterior) ---------- */
+function renderMessages(){
+  let html='';
+  for(const m of msgs){
+    const out=m.sender===me.id;
+    let body='';
+    if(m.deleted){ body='<i style="color:var(--muted)">🚫 Mensaje eliminado</i>'; }
+    else if(m.audio){
+      body=`<div class="audioB" data-play="${m.id}" style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:160px">
+        <span class="playIco" style="font-size:18px">▶️</span>
+        <div style="flex:1">
+          <div style="height:4px;background:rgba(0,0,0,.15);border-radius:2px"><div class="audioProg" style="height:4px;background:var(--accent);border-radius:2px;width:0%"></div></div>
+          <span class="audioT" style="font-size:11px;color:var(--muted)">0:00 / ${fmtDur(m.audio_dur)}</span>
+        </div></div>`;
+    }
+    else if(m.once){
+      if(out){ body=`<div class="oncebox">📷 1 Foto${m.once_viewed?' · Abierto':''}</div>`; }
+      else if(m.once_viewed||!m.img){ body='<div class="oncebox" style="opacity:.55">📷 Abierto</div>'; }
+      else{ body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto</div>`; }
+    }
+    else if(m.img){ body=`<img class="photo" src="${m.img}" data-view="${m.id}">`; }
+    else { body=esc(m.text); }
+    const q=m.reply?`<div class="qbox" data-jump="${m.reply.id}"><b>${esc(m.reply.name)}</b><br>${esc(m.reply.text||'📷 Foto')}</div>`:'';
+    const reacts=Object.entries(m.reactions||{}).filter(([e,us])=>us&&us.length);
+    const rhtml=reacts.map(([e,us])=>`<span class="react" data-react="${m.id}" data-emoji="${e}">${e} ${us.length}</span>`).join('');
+    const star=(m.saved_by||[]).includes(me.id)?'<span class="starMark">⭐</span>':'';
+    const acts=`<div class="actions">
+      <button data-a="react" data-id="${m.id}" title="Reaccionar">😊</button>
+      <button data-a="reply" data-id="${m.id}" title="Responder">↩️</button>
+      <button data-a="save" data-id="${m.id}" title="Guardar">⭐</button>
+      <button data-a="copy" data-id="${m.id}" title="Copiar">⧉</button>
+      ${out?`<button data-a="del" data-id="${m.id}" title="Eliminar">🗑️</button>`:''}
+    </div>`;
+    html+=`<div class="msg ${out?'out':'in'} ${star?'starred':''}" id="m${m.id}">${star}${q}${body}${acts}${rhtml}
+      <div class="time">${fmtTime(m.ts)} ${out?ticksFor(m):''}</div></div>`;
+  }
+  $('messages').innerHTML=html;
+  $('messages').querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{ $('viewerImg').src=el.src; $('viewerImgWrap').classList.remove('hidden'); });
+  $('messages').querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>abrirOnce(el.dataset.open));
+  $('messages').querySelectorAll('[data-react]').forEach(el=>el.onclick=()=>toggleReact(el.dataset.react,el.dataset.emoji));
+  $('messages').querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>{ const t=$('m'+el.dataset.jump); if(t){ t.scrollIntoView({behavior:'smooth'}); t.style.outline='2px solid var(--accent)'; setTimeout(()=>t.style.outline='',1200);} });
+  $('messages').querySelectorAll('.actions button').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); accion(b.dataset.a, b.dataset.id); });
+  $('messages').querySelectorAll('[data-play]').forEach(el=>el.onclick=()=>{
+    const mid=el.dataset.play; const m=msgs.find(x=>x.id==mid); if(!m||!m.audio) return;
+    let a=audioPlayers.get(mid);
+    if(!a){
+      a=new Audio(m.audio); audioPlayers.set(mid,a);
+      a.ontimeupdate=()=>{ const d=a.duration&&isFinite(a.duration)?a.duration:(m.audio_dur||1); const p=el.querySelector('.audioProg'); if(p) p.style.width=Math.min(100,a.currentTime/d*100)+'%'; const t=el.querySelector('.audioT'); if(t) t.textContent=fmtDur(a.currentTime)+' / '+fmtDur(d); };
+      a.onended=()=>{ el.querySelector('.playIco').textContent='▶️'; };
+    }
+    if(a.paused){ audioPlayers.forEach(o=>{ if(o!==a) o.pause(); }); a.play(); el.querySelector('.playIco').textContent='⏸️'; }
+    else{ a.pause(); el.querySelector('.playIco').textContent='▶️'; }
+  });
+}
+
+/* ---------- 2) ESTADOS 24h (sustituye al renderEstados anterior) ---------- */
+const SBG=['#2f6ed3','#0a7d5c','#7c3aed','#c0392b','#d35400','#b8308f'];
+function hace(ts){ const m=Math.floor((Date.now()-ts)/60000); return m<1?'ahora':(m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h'); }
+async function renderEstados(){
+  const {data:sts}=await sb.from('statuses').select('*').gte('ts',Date.now()-864e5).order('ts',{ascending:false});
+  const byUser=new Map();
+  (sts||[]).forEach(s=>{ if(!byUser.has(s.user_id)) byUser.set(s.user_id,[]); byUser.get(s.user_id).push(s); });
+  const mine=byUser.get(me.id)||[];
+  let html=`<div class="status-item" id="stMyRow" style="cursor:pointer">
+    <div class="ring" style="position:relative">${avatarHTML(me.photo,me.name)}<span id="stPlus" style="position:absolute;right:-4px;bottom:-4px;background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer">+</span></div>
+    <div class="meta" style="margin-left:12px"><div style="font-weight:600">${mine.length?'Mi estado':'Añadir estado'}</div><div style="font-size:12px;color:var(--muted)">${mine.length?hace(mine[0].ts):'toca el + para publicar'}</div></div></div>`;
+  for(const [uid,list] of byUser){
+    if(uid===me.id) continue;
+    const u=await userById(uid); if(!u) continue;
+    if(u.privacy_photo==='nadie') continue;
+    const seen=list.every(s=>(s.seen_by||[]).includes(me.id));
+    html+=`<div class="status-item" data-st="${uid}" style="cursor:pointer">
+      <div class="ring ${seen?'seen':''}">${avatarHTML(u.photo,u.name)}</div>
+      <div class="meta" style="margin-left:12px"><div style="font-weight:600">${esc(u.name||u.username)}</div><div style="font-size:12px;color:var(--muted)">${hace(list[0].ts)}</div></div></div>`;
+  }
+  $('content').innerHTML=html;
+  $('stPlus').onclick=e=>{ e.stopPropagation(); publicarEstado(); };
+  $('stMyRow').onclick=()=>{ if(mine.length) verEstados(me.id,mine); else publicarEstado(); };
+  document.querySelectorAll('[data-st]').forEach(el=>el.onclick=()=>verEstados(el.dataset.st,byUser.get(el.dataset.st)));
+}
+async function publicarEstado(){
+  const w=openModal(`<h3>⭕ Nuevo estado</h3>
+    <textarea id="stText" rows="3" placeholder="Escribe tu estado…" style="width:100%;padding:10px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit;font-size:15px;margin-bottom:10px"></textarea>
+    <div class="swatch-row" id="stBgs">${SBG.map((c,i)=>`<div class="swatch" data-b="${i}" style="background:${c}"></div>`).join('')}</div>
+    <input type="file" id="stImg" accept="image/*" style="margin:12px 0">
+    <button class="btn" id="stPub">Publicar</button>`);
+  w.querySelectorAll('[data-b]').forEach(s=>s.onclick=()=>{ w._bg=parseInt(s.dataset.b); });
+  w.querySelector('#stPub').onclick=async()=>{
+    const t=w.querySelector('#stText').value.trim();
+    const f=w.querySelector('#stImg').files[0];
+    if(!t && !f){ toast('Escribe algo o elige una foto'); return; }
+    let img=null; if(f) img=await compress(f,1000,.7);
+    await sb.from('statuses').insert({user_id:me.id,text:t||null,img,ts:Date.now(),bg:w._bg||0});
+    w.remove(); toast('Estado publicado ✅'); renderEstados();
+  };
+}
+async function verEstados(uid,list){
+  const u=uid===me.id?me:(await userById(uid))||{};
+  const v=document.createElement('div'); v.className='status-viewer'; v.style.zIndex=150;
+  document.body.appendChild(v);
+  let i=0,t=null;
+  const show=()=>{
+    const s=list[i]; if(!s){ v.remove(); return; }
+    v.innerHTML=`<div class="bar" id="stBar"></div>
+      <div class="top">${avatarHTML(u.photo,u.name)}<b style="font-size:14px">${esc(u.name||u.username||'')}</b><button class="x" id="stX">✕</button></div>
+      <div style="margin-top:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:20px">
+      ${s.img?`<img src="${s.img}">`:`<div class="stext" style="background:${SBG[s.bg||0]};padding:40px;border-radius:14px;color:#fff">${esc(s.text||'')}</div>`}
+      </div>`;
+    const bar=$('stBar'); if(bar){ bar.style.transition='none'; bar.style.width='0'; requestAnimationFrame(()=>{ bar.style.transition='width 5s linear'; bar.style.width='100%'; }); }
+    if(uid!==me.id && !(s.seen_by||[]).includes(me.id)){
+      s.seen_by=[...(s.seen_by||[]),me.id];
+      sb.from('statuses').update({seen_by:s.seen_by}).eq('id',s.id).then(()=>{});
+    }
+    clearTimeout(t); t=setTimeout(()=>{ i++; show(); },5000);
+    $('stX').onclick=()=>{ clearTimeout(t); v.remove(); };
+    v.onclick=e=>{ if(e.target.id==='stX') return; clearTimeout(t); i++; show(); };
+  };
+  show();
+}
+
+/* ---------- 3) AJUSTES (engranaje arriba) ---------- */
+const gearBtn=document.createElement('button');
+gearBtn.className='icon-btn'; gearBtn.title='Ajustes';
+gearBtn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>';
+$('topbar').insertBefore(gearBtn,$('btnColor'));
+gearBtn.onclick=abrirAjustes;
+async function abrirAjustes(){
+  const {data:cts}=await sb.from('contacts').select('*').eq('owner',me.id);
+  const rows=[];
+  for(const c of (cts||[])){
+    const u=await userById(c.contact); if(!u) continue;
+    rows.push(`<tr><td>${esc(u.name||u.username)}</td><td style="color:var(--muted)">${esc(c.name||'')}</td><td><button data-cdel="${c.id}" style="border:none;background:none;color:#e74c3c;font-size:12px">quitar</button></td></tr>`);
+  }
+  const w=openModal(`<h3>⚙️ Ajustes</h3>
+    <b>Privacidad</b>
+    <label style="font-size:13px;color:var(--muted)">Quién puede ver mis estados</label>
+    <select id="setPriv" style="width:100%;padding:8px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit">
+      <option value="todos" ${me.privacy_photo!=='nadie'?'selected':''}>Todos</option>
+      <option value="nadie" ${me.privacy_photo==='nadie'?'selected':''}>Nadie</option>
+    </select>
+    <label style="font-size:13px;color:var(--muted);margin-top:10px">Quién puede ver mi última conexión</label>
+    <select id="setLast" style="width:100%;padding:8px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit">
+      <option value="todos" ${me.privacy_lastseen!=='nadie'?'selected':''}>Todos</option>
+      <option value="nadie" ${me.privacy_lastseen==='nadie'?'selected':''}>Nadie</option>
+    </select>
+    <hr style="margin:14px 0;border:none;border-top:1px solid #eee">
+    <b>🔔 Notificaciones</b><br>
+    <button class="btn" id="setNotif" style="margin-top:8px">Activar notificaciones del navegador</button>
+    <hr style="margin:14px 0;border:none;border-top:1px solid #eee">
+    <b>👥 Contactos (${rows.length})</b>
+    <table style="width:100%;font-size:14px;margin-top:6px">${rows.join('')}</table>
+    <label style="font-size:13px;color:var(--muted);margin-top:10px">Añadir contacto por código JET:</label>
+    <div style="display:flex;gap:6px"><input id="setCode" placeholder="JET-XXXXXX" style="flex:1;padding:8px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit;text-transform:uppercase"><button class="btn" id="setAdd" style="width:auto;padding:8px 14px;margin:0">Añadir</button></div>`);
+  w.querySelector('#setPriv').onchange=async e=>{ me.privacy_photo=e.target.value; await sb.from('users').update({privacy_photo:e.target.value}).eq('id',me.id); userCache.set(me.id,me); toast('Privacidad guardada'); };
+  w.querySelector('#setLast').onchange=async e=>{ me.privacy_lastseen=e.target.value; await sb.from('users').update({privacy_lastseen:e.target.value}).eq('id',me.id); };
+  w.querySelector('#setNotif').onclick=()=>{ if(typeof Notification!=='undefined') Notification.requestPermission().then(p=>toast(p==='granted'?'Notificaciones activadas 🔔':'Permiso denegado')); };
+  w.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{ await sb.from('contacts').delete().eq('id',b.dataset.cdel); w.remove(); abrirAjustes(); });
+  w.querySelector('#setAdd').onclick=async()=>{
+    const code=w.querySelector('#setCode').value.trim().toUpperCase();
+    const u=await userByCode(code);
+    if(!u){ toast('Nadie tiene ese código'); return; }
+    if(u.id===me.id){ toast('Ese eres tú 🙂'); return; }
+    const dup=await sb.from('contacts').select('id').eq('owner',me.id).eq('contact',u.id).maybeSingle();
+    if(dup){ toast('Ya está en tus contactos'); return; }
+    await sb.from('contacts').insert({owner:me.id,contact:u.id,name:u.name||u.username,created:Date.now()});
+    toast('Contacto añadido ✅'); w.remove(); abrirAjustes();
+  };
+}
+
+/* guardar contacto automáticamente al abrir un chat */
+const _openChat=openChat;
+openChat=async function(id,peer){
+  await _openChat(id,peer);
+  if(!peer||!me) return;
+  const dup=await sb.from('contacts').select('id').eq('owner',me.id).eq('contact',peer).maybeSingle();
+  if(!dup){
+    const u=await userById(peer);
+    await sb.from('contacts').insert({owner:me.id,contact:peer,name:(u&&(u.name||u.username))||'',created:Date.now()});
+  }
+};
+
+/* perfil del otro: pulsar la (i) en un chat */
+$('chatViewProfile').onclick=async()=>{
+  if(!currentPeer) return;
+  const u=await userById(currentPeer); if(!u) return;
+  openModal(`<div class="profile-big">${avatarHTML(u.photo,u.name)}<h3 style="margin:4px 0">${esc(u.name||u.username)}</h3><span style="color:var(--muted)">@${esc(u.username)}</span></div>
+    ${u.bio?`<p style="text-align:center">${esc(u.bio)}</p>`:''}
+    ${u.bday?`<p style="text-align:center;color:var(--muted);font-size:13px">🎂 ${esc(u.bday)}</p>`:''}
+    <p style="text-align:center;margin-top:8px"><span class="code-chip" style="font-size:14px;padding:4px 12px">${esc(u.code)}</span></p>`);
+};
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
