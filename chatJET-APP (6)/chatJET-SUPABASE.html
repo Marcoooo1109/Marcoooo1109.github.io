@@ -843,7 +843,7 @@ function renderMessages(){
       a.ontimeupdate=()=>{ const d=a.duration&&isFinite(a.duration)?a.duration:(m.audio_dur||1); const p=el.querySelector('.audioProg'); if(p) p.style.width=Math.min(100,a.currentTime/d*100)+'%'; const t=el.querySelector('.audioT'); if(t) t.textContent=fmtDur(a.currentTime)+' / '+fmtDur(d); };
       a.onended=()=>{ el.querySelector('.playIco').textContent='▶️'; };
     }
-    if(a.paused){ audioPlayers.forEach(o=>{ if(o!==a) o.pause(); }); a.play(); el.querySelector('.playIco').textContent='⏸️'; }
+    if(a.paused){ audioPlayers.forEach(o=>{ if(o!==a) o.pause(); }); a.play().then(()=>{ el.querySelector('.playIco').textContent='⏸️'; }).catch(err=>{ toast('ERROR AUDIO: '+err.name+' — '+err.message); console.error('ERROR AUDIO:',err); }); }
     else{ a.pause(); el.querySelector('.playIco').textContent='▶️'; }
   });
 }
