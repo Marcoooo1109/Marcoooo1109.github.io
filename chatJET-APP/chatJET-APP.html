@@ -596,9 +596,9 @@ function renderMsg(m){
   let body='';
   if(m.deleted) body='<i style="color:var(--muted)">🚫 Este mensaje fue eliminado</i>';
   else if(m.once){
-    if(out){ body=`<div class="oncebox" data-open="${m.id}">📷 Foto de un solo uso — ${m.viewedBy&&m.viewedBy.length?'✅ vista':'⏳ sin abrir'}</div>`; }
+    if(out){ body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto — ${m.viewedBy&&m.viewedBy.length?'- abierta':''}</div>`; }
     else if(m.viewedBy && m.viewedBy.includes(me.uid)){ body=`<div class="oncebox" style="opacity:.55">📷 La foto ya fue vista (ha desaparecido)</div>`; }
-    else { body=`<div class="oncebox" data-open="${m.id}">📷 Foto de un solo uso — toca para ver</div>`; }
+    else { body=`<div class="oncebox" data-open="${m.id}">1 Foto</div>`; }
   }
   else if(m.img){ body=`<img class="photo" src="${m.img}" data-viewimg="${m.img}" alt="foto">`; }
   else { body=`<div style="white-space:pre-wrap">${esc(m.text)}</div>`; }
