@@ -683,7 +683,7 @@ $('fileInput').onchange=async e=>{
 
 /* ================= PERFIL ================= */
 function renderPerfil(){
-  const photo=me.photo?`<img src="${me.photo}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;background:var(--accent);color:#fff">${esc((me.name||me.username||'?')[0].toUpperCase())}</div>`;
+  const photo=me.photo?`<img src="${me.photo}" style="width:100%;height:100%;object-fit:cover">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;background:var(--accent);color:#fff">${esc((me.name||me.username||'?')[0].toUpperCase())}</div>`;
   $('content').innerHTML=`
     <div style="padding:20px;max-width:560px;margin:0 auto">
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px">
