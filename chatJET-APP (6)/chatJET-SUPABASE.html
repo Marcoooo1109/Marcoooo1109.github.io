@@ -383,7 +383,7 @@ async function entrar(uid){
   $('mainScreen').classList.remove('hidden');
   $('authPass').value='';
   switchTab('chats');
-  pollChats(); pollTimer=setInterval(pollChats,4000);
+  pollChats(); pollTimer=setInterval(pollChats,30000);
   if(typeof Notification!=='undefined' && Notification.permission==='default') Notification.requestPermission();
 }
 
