@@ -853,6 +853,8 @@ const SBG=['#2f6ed3','#0a7d5c','#7c3aed','#c0392b','#d35400','#b8308f'];
 function hace(ts){ const m=Math.floor((Date.now()-ts)/60000); return m<1?'ahora':(m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h'); }
 async function renderEstados(){
   const {data:sts}=await sb.from('statuses').select('*').gte('ts',Date.now()-864e5).order('ts',{ascending:false});
+  const {data:myCts}=await sb.from('contacts').select('contact').eq('owner',me.id);
+  const cset=new Set((myCts||[]).map(c=>c.contact));
   const byUser=new Map();
   (sts||[]).forEach(s=>{ if(!byUser.has(s.user_id)) byUser.set(s.user_id,[]); byUser.get(s.user_id).push(s); });
   const mine=byUser.get(me.id)||[];
@@ -861,6 +863,7 @@ async function renderEstados(){
     <div class="meta" style="margin-left:12px"><div style="font-weight:600">${mine.length?'Mi estado':'Añadir estado'}</div><div style="font-size:12px;color:var(--muted)">${mine.length?hace(mine[0].ts):'toca el + para publicar'}</div></div></div>`;
   for(const [uid,list] of byUser){
     if(uid===me.id) continue;
+    if(!cset.has(uid)) continue;
     const u=await userById(uid); if(!u) continue;
     if(u.privacy_photo==='nadie') continue;
     const seen=list.every(s=>(s.seen_by||[]).includes(me.id));
