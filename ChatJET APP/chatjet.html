@@ -1,0 +1,860 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatJET</title>
+<style>
+:root{
+  --accent:#00a884; --accent-dark:#008f72; --bg:#efeae2; --panel:#fff;
+  --bubble-out:#d9fdd3; --bubble-in:#fff; --text:#111b21; --muted:#667781;
+  --header:#008f72;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.hidden{display:none!important}
+/* ============ AUTH ============ */
+#authScreen{height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),#111b21)}
+.auth-card{background:#fff;border-radius:16px;padding:32px;width:min(380px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
+.auth-card h1{color:var(--accent);font-size:34px;letter-spacing:1px}
+.auth-card p.sub{color:var(--muted);margin:6px 0 20px;font-size:14px}
+.auth-card input{width:100%;padding:12px 14px;border:1px solid #d1d7db;border-radius:8px;margin-bottom:12px;font-size:15px;background:#fff;color:#111}
+.auth-card input:focus{outline:2px solid var(--accent)}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:16px;font-weight:600}
+.btn:hover{background:var(--accent-dark)}
+.link-btn{background:none;border:none;color:var(--accent);margin-top:14px;font-size:14px;text-decoration:underline}
+#authMsg{color:#e53935;font-size:13px;min-height:18px;margin-bottom:6px;text-align:left}
+.info-box{background:#f0f4f5;border-radius:8px;padding:10px;font-size:12px;color:var(--muted);text-align:left;margin-bottom:14px}
+/* ============ MAIN ============ */
+#mainScreen{height:100%;display:flex;flex-direction:column}
+header#topbar{background:var(--header);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px}
+header#topbar .logo{font-weight:700;font-size:20px}
+header#topbar .grow{flex:1}
+.icon-btn{background:none;border:none;color:#fff;font-size:19px;padding:6px 8px;border-radius:50%}
+.icon-btn:hover{background:rgba(255,255,255,.15)}
+#tabbar{display:flex;background:var(--panel);box-shadow:0 -2px 10px rgba(0,0,0,.12);border-top:1px solid #e9e9e9}
+#tabbar button{flex:1;padding:8px 4px 10px;background:none;border:none;color:#7a8a91;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .2s}
+#tabbar button span{font-size:22px;line-height:1;transition:transform .18s}
+#tabbar button.active{color:var(--accent)}
+#tabbar button.active span{transform:translateY(-3px) scale(1.15)}
+#tabbar button:hover{color:var(--accent)}
+#content{flex:1;overflow-y:auto;background:var(--bg)}
+.chat-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--panel);border-bottom:1px solid #f0f0f0;cursor:pointer}
+.chat-item:hover{background:#f5f6f6}
+.avatar{width:48px;height:48px;border-radius:50%;background:#cfd9de;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.chat-item .meta{flex:1;min-width:0}
+.chat-item .row1{display:flex;justify-content:space-between}
+.chat-item .name{font-weight:600}
+.chat-item .time{font-size:12px;color:var(--muted)}
+.chat-item .prev{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+/* ============ CHAT VIEW ============ */
+#chatView{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:50}
+#chatHeader{background:var(--header);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px}
+#chatHeader .avatar{width:38px;height:38px;font-size:16px}
+#chatHeader .cname{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#messages{flex:1;overflow-y:auto;padding:16px 8% 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ctext y='40' font-size='40'%3E💬%3C/text%3E%3C/svg%3E");background-repeat:repeat;background-blend-mode:soft-light}
+.msg{max-width:70%;margin-bottom:6px;padding:7px 10px 4px;border-radius:10px;position:relative;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,.12);width:fit-content;word-wrap:break-word}
+.msg.out{margin-left:auto;background:var(--bubble-out);border-top-right-radius:2px}
+.msg.in{background:var(--bubble-in);border-top-left-radius:2px}
+.msg .sender{font-size:12px;color:var(--accent);font-weight:700;margin-bottom:2px}
+.msg .qbox{border-left:3px solid var(--accent);background:rgba(0,0,0,.05);padding:4px 8px;border-radius:5px;margin-bottom:4px;font-size:13px;cursor:pointer}
+.msg .qbox b{color:var(--accent)}
+.msg img.photo{max-width:100%;max-height:320px;border-radius:6px;cursor:pointer;display:block}
+.msg .oncebox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.06);padding:10px;border-radius:6px;cursor:pointer;font-weight:600}
+.msg .time{font-size:11px;color:var(--muted);text-align:right;margin-top:2px;display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.tick{color:var(--muted)} .tick.read{color:#53bdeb}
+.msg .react{position:absolute;bottom:-10px;background:#fff;border:1px solid #e9edef;border-radius:10px;padding:0 6px;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.msg.out .react{right:6px}.msg.in .react{left:6px}
+.msg .actions{position:absolute;top:-6px;right:-4px;background:var(--panel);border:1px solid #e0e0e0;border-radius:14px;display:none;gap:0;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:5}
+.msg:hover .actions{display:flex}
+.msg .actions button{border:none;background:none;font-size:13px;padding:4px 7px}
+.msg .actions button:hover{background:#f0f0f0;border-radius:14px}
+.msg.starred .starMark{position:absolute;top:4px;right:6px;font-size:11px}
+#replyBar{background:#f0f2f5;padding:8px 14px;border-left:4px solid var(--accent);display:flex;align-items:center;gap:10px;font-size:13px}
+#replyBar .x{margin-left:auto;border:none;background:none;font-size:18px}
+#composer{display:flex;align-items:flex-end;gap:6px;padding:8px;background:#f0f2f5}
+#composer textarea{flex:1;border:none;border-radius:10px;padding:12px;resize:none;max-height:110px;font-size:15px}
+#composer button{border:none;background:var(--accent);color:#fff;border-radius:50%;width:44px;height:44px;font-size:19px;flex-shrink:0}
+#composer button.ghost{background:#fff;color:#54656f;font-size:20px}
+/* ============ MODALS ============ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:22px;width:min(400px,94vw);max-height:88vh;overflow-y:auto}
+.modal h3{margin-bottom:14px;color:var(--text)}
+.modal label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.modal input,.modal textarea{width:100%;padding:10px 12px;border:1px solid #d1d7db;border-radius:8px;font-size:15px}
+.modal .btn{margin-top:16px}
+.close-x{float:right;border:none;background:none;font-size:22px;color:var(--muted)}
+.profile-big{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:8px}
+.profile-big .avatar{width:110px;height:110px;font-size:44px;cursor:pointer}
+.code-chip{background:var(--accent);color:#fff;padding:6px 16px;border-radius:20px;font-weight:700;letter-spacing:2px;font-size:18px;cursor:pointer}
+/* Estados */
+.status-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--panel);border-bottom:1px solid #f0f0f0;cursor:pointer}
+.ring{width:52px;height:52px;border-radius:50%;border:3px solid var(--accent);padding:2px;display:flex}
+.ring.seen{border-color:#cfd9de}
+.ring .avatar{width:100%;height:100%}
+.status-viewer{position:fixed;inset:0;background:#0b141a;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.status-viewer img{max-width:92vw;max-height:75vh;border-radius:8px}
+.status-viewer .stext{font-size:22px;max-width:80vw;text-align:center;padding:20px;white-space:pre-wrap}
+.status-viewer .bar{position:absolute;top:0;left:0;height:4px;background:var(--accent);transition:width 0.1s linear}
+.status-viewer .top{position:absolute;top:10px;left:14px;right:14px;display:flex;align-items:center;gap:10px}
+.status-viewer .top .x{margin-left:auto;background:none;border:none;color:#fff;font-size:26px}
+.viewer-list{margin-top:12px;font-size:13px;color:#aaa}
+.viewer-list b{color:var(--accent);cursor:pointer}
+/* toast */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#viewerImgWrap{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;display:flex;align-items:center;justify-content:center}
+#viewerImgWrap img{max-width:96vw;max-height:96vh}
+video#camPreview{width:100%;border-radius:8px;background:#000}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.swatch{width:32px;height:32px;border-radius:50%;border:2px solid #fff;cursor:pointer;box-shadow:0 0 0 1px #ccc}
+</style>
+<style>
+/* ====== RETOQUE DE DISEÑO ====== */
+body{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+/* Login */
+#authScreen{background:radial-gradient(1200px 600px at 10% -10%,rgba(255,255,255,.14),transparent 60%),radial-gradient(900px 500px at 110% 110%,rgba(255,255,255,.10),transparent 55%),linear-gradient(135deg,var(--accent),#0b141a 85%)}
+.auth-card{border-top:6px solid var(--accent);animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+.auth-card h1{display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px}
+.auth-card h1 .logoBubble{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.auth-card input{transition:border .2s, box-shadow .2s}
+.auth-card input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)}
+.btn{transition:transform .12s, filter .2s, box-shadow .2s;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:scale(.97)}
+.link-btn{transition:color .2s}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+/* Header y tabs */
+header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 88%, #fff),var(--header));box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tabbar button{transition:color .2s,background .2s}
+#tabbar button:not(.active):hover{background:rgba(0,0,0,.04)}
+#content::-webkit-scrollbar,#messages::-webkit-scrollbar{width:8px}
+#content::-webkit-scrollbar-thumb,#messages::-webkit-scrollbar-thumb{background:#c5d0d3;border-radius:8px}
+#content::-webkit-scrollbar-track,#messages::-webkit-scrollbar-track{background:transparent}
+/* Lista de chats */
+.chat-item{transition:background .15s, transform .12s}
+.chat-item:hover{transform:translateX(2px)}
+.chat-item .name{font-weight:650}
+.avatar{box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+/* Burbujas */
+.msg{animation:rise .22s ease-out;backdrop-filter:saturate(1.1)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.out{background:linear-gradient(180deg,#dcfdc8,var(--bubble-out));}
+.msg.in{background:linear-gradient(180deg,#ffffff,var(--bubble-in));}
+.msg img.photo{transition:filter .2s}
+.msg img.photo:hover{filter:brightness(1.04)}
+#composer textarea{border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#composer button{transition:transform .12s, filter .15s}
+#composer button:hover{filter:brightness(1.08)}
+#composer button:active{transform:scale(.92)}
+#composer button.ghost{border-radius:14px}
+/* Modales */
+.modal{box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .25s ease-out;border-top:4px solid var(--accent)}
+.modal-bg{backdrop-filter:blur(3px)}
+.code-chip{box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .15s}
+.code-chip:hover{transform:scale(1.05)}
+/* Estados */
+.ring{transition:border-color .2s}
+.empty{color:var(--muted);font-size:14px;line-height:1.6}
+.empty::before{content:"💬";display:block;font-size:34px;margin-bottom:8px;opacity:.5}
+#toast{box-shadow:0 6px 20px rgba(0,0,0,.3);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<div id="authScreen">
+  <div class="auth-card">
+    <h1><span class="logoBubble">💬</span>ChatJET</h1>
+    <p class="sub">Tus chats, tu estilo.</p>
+    <div class="info-box">👥 Crea tu cuenta con <b>nombre de usuario y contraseña</b>. Recibirás un <b>código de usuario</b> que otras personas usarán para chatear contigo.</div>
+    <div id="authMsg"></div>
+    <input id="authUser" placeholder="Nombre de usuario" autocomplete="username">
+    <input id="authPass" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button class="btn" id="authMainBtn">Iniciar sesión</button>
+    <button class="link-btn" id="authSwitchBtn">Crear una cuenta nueva</button>
+  </div>
+</div>
+
+<!-- ================= MAIN ================= -->
+<div id="mainScreen" class="hidden" style="flex-direction:column">
+  <header id="topbar">
+    <span class="logo">ChatJET</span>
+    <span class="grow"></span>
+    <button class="icon-btn" id="btnColor" title="Cambiar color del tema">🎨</button>
+    <button class="icon-btn" id="btnNewChat" title="Nuevo chat (añadir por código)">➕</button>
+  </header>
+  <div id="content"></div>
+  <nav id="tabbar">
+    <button data-tab="chats" class="active"><span>💬</span>Chats</button>
+    <button data-tab="estados"><span>⭕</span>Estados</button>
+    <button data-tab="perfil"><span>👤</span>Perfil</button>
+  </nav>
+</div>
+
+<!-- ================= CHAT ================= -->
+<div id="chatView" class="hidden">
+  <div id="chatHeader">
+    <button class="icon-btn" id="chatBack">←</button>
+    <div class="avatar" id="chatAvatar"></div>
+    <div class="cname" id="chatName"></div>
+    <button class="icon-btn" id="chatViewProfile">ⓘ</button>
+  </div>
+  <div id="messages"></div>
+  <div id="replyBar" class="hidden">
+    <span>↩️ Respondiendo a <b id="replyTo"></b>: <span id="replySnip"></span></span>
+    <button class="x" id="replyCancel">✕</button>
+  </div>
+  <div id="composer">
+    <button class="ghost" id="btnAttach" title="Enviar foto">📎</button>
+    <button class="ghost" id="btnCamera" title="Hacer una foto">📷</button>
+    <textarea id="msgInput" rows="1" placeholder="Escribe un mensaje"></textarea>
+    <button id="btnSend">➤</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="viewerImgWrap" class="hidden"><img id="viewerImg" alt=""></div>
+
+<input type="file" id="fileInput" accept="image/*" class="hidden">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =========================================================
+   ChatJET — app de chat estilo WhatsApp sobre Firebase
+   Proyecto: trattoria-farroni
+   ========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCwF4fFO6YlMDyVoIb27FDSRCou1BiChK4",
+  authDomain: "trattoria-farroni.firebaseapp.com",
+  projectId: "trattoria-farroni",
+  storageBucket: "trattoria-farroni.firebasestorage.app",
+  messagingSenderId: "705946344032",
+  appId: "1:705946344032:web:381b41d1767ead53fb8105"
+};
+
+if (typeof firebase === "undefined") {
+  document.getElementById("authMsg").textContent =
+    "⚠️ No se pudo cargar Firebase (sin conexión en esta vista previa). Descarga este archivo y ábrelo en tu navegador o súbelo a tu hosting.";
+} else {
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const $ = id => document.getElementById(id);
+const esc = s => (s??'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = ts => ts ? new Date(ts).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}) : '';
+const fmtDay = ts => { const d=new Date(ts), t=new Date(); return d.toDateString()===t.toDateString()?'Hoy':d.toLocaleDateString('es'); };
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+function avatarHTML(p, name, cls=''){ const inner = p ? `<img src="${p}" alt="">` : esc((name||'?')[0].toUpperCase()); return `<div class="avatar ${cls}">${inner}</div>`; }
+function snip(m){ return m.deleted ? '🚫 Mensaje eliminado' : m.once ? '📷 Foto (un solo uso)' : m.img ? '📷 Foto' : m.text || ''; }
+
+/* ---------- Tema de color ---------- */
+const COLORS = ['#00a884','#128c7e','#6a5acd','#e53935','#f57c00','#5b75ff','#d81b60','#111b21'];
+function applyAccent(c){ document.documentElement.style.setProperty('--accent', c);
+  document.documentElement.style.setProperty('--header', c);
+  document.documentElement.style.setProperty('--accent-dark', shade(c,-15)); localStorage.setItem('chatjet_accent', c); }
+function shade(hex,p){ const n=parseInt(hex.slice(1),16); let r=(n>>16)+p*((n>>16)/255),g=((n>>8)&255)+p*(((n>>8)&255)/255),b=(n&255)+p*((n&255)/255);
+  r=Math.min(255,Math.max(0,r));g=Math.min(255,Math.max(0,g));b=Math.min(255,Math.max(0,b));
+  return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''); }
+applyAccent(localStorage.getItem('chatjet_accent') || '#00a884');
+
+function showColorPicker(){
+  openModal(`<h3>🎨 Color del tema</h3>
+    <p style="font-size:13px;color:var(--muted)">Elige el color principal de ChatJET (se guarda en este dispositivo).</p>
+    <div class="swatch-row">${COLORS.map(c=>`<div class="swatch" style="background:${c}" data-c="${c}"></div>`).join('')}</div>`,
+    modal => { modal.querySelectorAll('.swatch').forEach(s=>s.onclick=()=>{applyAccent(s.dataset.c); modal.remove(); toast('Color actualizado 🎨');}); });
+}
+
+/* ---------- Modal helper ---------- */
+function openModal(html, onOpen){
+  const bg=document.createElement('div'); bg.className='modal-bg';
+  bg.innerHTML=`<div class="modal"><button class="close-x">✕</button>${html}</div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('.close-x').onclick=()=>bg.remove();
+  bg.onclick=e=>{ if(e.target===bg) bg.remove(); };
+  if(onOpen) onOpen(bg);
+  return bg;
+}
+
+/* ================= AUTENTICACIÓN =================
+   Firebase Auth solo acepta email+contraseña, así que ChatJET
+   convierte el nombre de usuario en un email interno. */
+const emailOf = u => u.trim().toLowerCase() + '@chatjet.app';
+let authMode = 'login';
+$('authSwitchBtn').onclick = () => {
+  authMode = authMode==='login' ? 'register' : 'login';
+  $('authMainBtn').textContent = authMode==='login' ? 'Iniciar sesión' : 'Crear cuenta';
+  $('authSwitchBtn').textContent = authMode==='login' ? 'Crear una cuenta nueva' : 'Ya tengo cuenta, iniciar sesión';
+  $('authMsg').textContent = '';
+};
+
+async function randomCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c;
+  do { c = 'JET-' + Array.from({length:6},()=>chars[Math.floor(Math.random()*chars.length)]).join(''); }
+  while (!(await db.collection('users').where('code','==',c).get()).empty);
+  return c;
+}
+
+$('authMainBtn').onclick = async () => {
+  const u = $('authUser').value.trim(), p = $('authPass').value;
+  $('authMsg').textContent='';
+  if(!u || !p){ $('authMsg').textContent='Rellena usuario y contraseña.'; return; }
+  if(u.includes(' ')){ $('authMsg').textContent='El usuario no puede tener espacios.'; return; }
+  $('authMainBtn').disabled=true;
+  try{
+    if(authMode==='register'){
+      const uname = u.toLowerCase();
+      if(p.length<6) throw {message:'La contraseña debe tener al menos 6 caracteres.'};
+      // 1. crear la cuenta (a partir de aqui ya estas autenticado)
+      const cred = await auth.createUserWithEmailAndPassword(emailOf(u), p);
+      // 2. comprobar si el nombre de usuario esta cogido (ya con permisos)
+      const exists = await db.collection('users').where('usernameLower','==',uname).get();
+      if(!exists.empty){
+        await cred.user.delete();
+        auth.signOut();
+        throw {message:'Ese nombre de usuario ya está cogido.'};
+      }
+      const code = await randomCode();
+      await db.collection('users').doc(cred.user.uid).set({
+        username: u, usernameLower: uname, code,
+        name: u, photo:'', birthday:'', bio:'', createdAt: Date.now()
+      });
+      showCodeModal(code);
+    } else {
+      await auth.signInWithEmailAndPassword(emailOf(u), p);
+    }
+  }catch(e){
+    $('authMsg').textContent = traducirError(e.message);
+  }
+  $('authMainBtn').disabled=false;
+};
+function traducirError(m){
+  if(m.includes('invalid-credential')||m.includes('wrong-password')||m.includes('user-not-found')) return 'Usuario o contraseña incorrectos.';
+  if(m.includes('email-already-in-use')) return 'Ese nombre de usuario ya está cogido.';
+  if(m.includes('too-many-requests')) return 'Demasiados intentos, espera un poco.';
+  if(m.includes('network')) return 'Error de red. Comprueba tu conexión.';
+  if(m.includes('operation-not-allowed')) return 'Activa el acceso con Email/Contraseña en Firebase Authentication.';
+  return m;
+}
+function showCodeModal(code){
+  openModal(`<h3 style="text-align:center">🎉 ¡Bienvenido a ChatJET!</h3>
+    <p style="text-align:center;color:var(--muted);font-size:14px">Este es <b>tu código de usuario</b>. Compártelo con quien quieras que te escriba:</p>
+    <div style="text-align:center;margin:14px 0">
+      <span class="code-chip" style="font-size:24px" id="bigCode">${esc(code)}</span>
+    </div>
+    <button class="btn" id="copyCodeBtn">📋 Copiar código</button>
+    <button class="link-btn" id="closeCodeBtn" style="width:100%">Empezar a chatear</button>`,
+  modal=>{
+    modal.querySelector('#copyCodeBtn').onclick=()=>{ navigator.clipboard.writeText(code); toast('Código copiado 📋'); };
+    modal.querySelector('#bigCode').onclick=modal.querySelector('#copyCodeBtn').onclick;
+    modal.querySelector('#closeCodeBtn').onclick=()=>modal.remove();
+  });
+}
+
+/* ================= ESTADO GLOBAL ================= */
+let me = null, meUnsub = null, chatsUnsub = null, msgUnsub = null;
+let currentChatId = null, currentPeer = null;
+let replyTo = null; // {id, from, name, snip}
+let camStream = null;
+
+auth.onAuthStateChanged(async user => {
+  if(user){
+    me = { uid: user.uid };
+    $('authScreen').classList.add('hidden');
+    $('mainScreen').classList.remove('hidden');
+    $('mainScreen').style.display='flex';
+    meUnsub = db.collection('users').doc(user.uid).onSnapshot(async d => {
+      if(!d.exists){
+        // AUTOREPARACION: si el perfil no existe (p.ej. registro con las
+        // reglas antiguas), lo creamos ahora con un codigo nuevo.
+        if(!user._jetCreating){
+          user._jetCreating = true;
+          try{
+            let uname = (user.email||'').toLowerCase().replace(/@chatjet\.app$/,'').replace(/@.*/,'') || 'usuario';
+            const code = await randomCode();
+            await db.collection('users').doc(user.uid).set({
+              username: uname, usernameLower: uname, code,
+              name: uname, photo:'', birthday:'', bio:'', createdAt: Date.now()
+            });
+          }catch(e){ console.warn('No se pudo crear el perfil', e); }
+          user._jetCreating = false;
+        }
+        return;
+      }
+      me = { uid:user.uid, ...d.data() };
+      if(currentChatId) loadChat(currentChatId, currentPeer, false);
+      if(activeTab==='perfil') renderProfile();
+    });
+    listenChats();
+  } else {
+    if(meUnsub) meUnsub(); if(chatsUnsub) chatsUnsub(); if(msgUnsub) msgUnsub();
+    me=null; $('authScreen').classList.remove('hidden'); $('mainScreen').classList.add('hidden');
+  }
+});
+
+/* ================= PESTAÑAS ================= */
+let activeTab='chats';
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabbar button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); activeTab=b.dataset.tab; renderTab();
+});
+$('btnColor').onclick=showColorPicker;
+$('btnNewChat').onclick=openAddContact;
+
+function renderTab(){
+  if(activeTab==='chats') renderChats();
+  else if(activeTab==='estados') renderStatuses();
+  else renderProfile();
+}
+
+/* ================= CHATS (lista) ================= */
+let chatDocs = [];
+function listenChats(){
+  if(chatsUnsub) chatsUnsub();
+  chatDocs=[];
+  renderChats();
+  const q = db.collection('chats').where('users','array-contains',me.uid).orderBy('lastTs','desc');
+  chatsUnsub = q.onSnapshot(snap => {
+    chatDocs = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    if(activeTab==='chats') renderChats();
+  }, err => { if(err.code==='failed-precondition'){ toast('Crea el índice sugerido en la consola de Firestore (enlace en la consola).'); } console.warn(err); });
+}
+
+function renderChats(){
+  const c=$('content');
+  if(chatDocs.length===0){ c.innerHTML=`<div class="empty">No tienes chats todavía.<br>Pulsa ➕ y añade a alguien con su código <b>JET-XXXXXX</b>.</div>`; return; }
+  c.innerHTML = chatDocs.map(ch => {
+    const peerUid = ch.users.find(u=>u!==me.uid);
+    const p = ch['p_'+peerUid] || {};
+    const unread = (ch.unread||{})[me.uid]||0;
+    return `<div class="chat-item" data-id="${ch.id}" data-peer="${peerUid}">
+      ${avatarHTML(p.photo, p.name||p.username)}
+      <div class="meta">
+        <div class="row1"><span class="name">${esc(p.name||p.username||'Usuario')}</span><span class="time">${fmtTime(ch.lastTs)}</span></div>
+        <div class="row1"><span class="prev">${esc(ch.lastTxt||'')}</span>${unread?`<span class="badge">${unread}</span>`:''}</div>
+      </div></div>`;
+  }).join('');
+  c.querySelectorAll('.chat-item').forEach(el=>el.onclick=()=>{
+    loadPeerThenOpenChat(el.dataset.peer);
+  });
+}
+
+async function loadPeerThenOpenChat(peerUid){
+  const d = await db.collection('users').doc(peerUid).get();
+  if(d.exists) loadChat(chatIdOf(peerUid), {uid:peerUid, ...d.data()}, true);
+}
+const chatIdOf = peerUid => [me.uid, peerUid].sort().join('_');
+
+/* ---------- Añadir contacto por código ---------- */
+function openAddContact(){
+  openModal(`<h3>➕ Nuevo chat</h3>
+    <div style="text-align:center;margin-bottom:12px">
+      <span style="font-size:12px;color:var(--muted)">Tu código (compártelo para que te añadan):</span><br>
+      <span class="code-chip" id="myCodeHere">${esc(me.code||'...')}</span>
+    </div>
+    <p style="font-size:13px;color:var(--muted)">Para empezar un chat, pide a la persona su código de usuario (empieza por JET-):</p>
+    <label>Código de usuario</label><input id="codeInput" placeholder="JET-XXXXXX" style="text-transform:uppercase">
+    <button class="btn" id="codeGo">Buscar y chatear</button>`,
+    modal => { const mc=modal.querySelector('#myCodeHere');
+      if(mc) mc.onclick=()=>{ navigator.clipboard.writeText(me.code||''); toast('Código copiado 📋'); };
+      modal.querySelector('#codeGo').onclick=async()=>{
+      const code=modal.querySelector('#codeInput').value.trim().toUpperCase();
+      if(!code) return;
+      const snap = await db.collection('users').where('code','==',code).limit(1).get();
+      if(snap.empty){ toast('No existe nadie con ese código 😕'); return; }
+      const d=snap.docs[0];
+      if(d.id===me.uid){ toast('¡Ese es tu propio código! 😄'); return; }
+      modal.remove();
+      ensureChat(d.id, d.data());
+    }});
+}
+async function ensureChat(peerUid, peerData){
+  const id = chatIdOf(peerUid);
+  const ref = db.collection('chats').doc(id);
+  const d = await ref.get();
+  if(!d.exists){
+    await ref.set({
+      users:[me.uid,peerUid].sort(),
+      ['p_'+me.uid]: {name:me.name||me.username, photo:me.photo||'', username:me.username},
+      ['p_'+peerUid]: {name:peerData.name||peerData.username, photo:peerData.photo||'', username:peerData.username},
+      lastTs: Date.now(), lastTxt: '', unread:{[me.uid]:0,[peerUid]:0}
+    });
+  } else {
+    // refrescar datos de perfil en el chat
+    await ref.update({
+      ['p_'+me.uid]: {name:me.name||me.username, photo:me.photo||'', username:me.username},
+      ['p_'+peerUid]: {name:peerData.name||peerData.username, photo:peerData.photo||'', username:peerData.username}
+    });
+  }
+  loadChat(id, {uid:peerUid, ...peerData}, true);
+}
+
+/* ================= CHAT (conversación) ================= */
+function loadChat(chatId, peer, show){
+  currentChatId=chatId; currentPeer=peer; replyTo=null;
+  $('chatName').textContent = peer.name || peer.username || 'Usuario';
+  $('chatAvatar').innerHTML = peer.photo?`<img src="${peer.photo}" alt="">`:esc((peer.username||'?')[0].toUpperCase());
+  if(show){ $('chatView').classList.remove('hidden'); $('messages').innerHTML=''; }
+  $('replyBar').classList.add('hidden');
+  if(msgUnsub) msgUnsub();
+  msgUnsub = db.collection('chats').doc(chatId).collection('messages').orderBy('ts','asc').limitToLast(300)
+    .onSnapshot(snap => { renderMessages(snap.docs.map(d=>({id:d.id,...d.data()}))); markRead(); });
+}
+function markRead(){
+  db.collection('chats').doc(currentChatId).set({unread:{[me.uid]:0}},{merge:true}).catch(()=>{});
+}
+$('chatBack').onclick = ()=>{ if(msgUnsub) msgUnsub(); msgUnsub=null; $('chatView').classList.add('hidden'); currentChatId=null; renderChats(); };
+$('chatViewProfile').onclick = ()=> openProfileModal(currentPeer, false);
+
+let lastDateKey='';
+function renderMessages(msgs){
+  const box=$('messages'); const wasAtBottom = box.scrollTop+box.clientHeight >= box.scrollHeight-80;
+  let html=''; lastDateKey='';
+  msgs.forEach(m=>{
+    const dk = fmtDay(m.ts);
+    if(dk!==lastDateKey){ html+=`<div style="text-align:center;margin:10px 0"><span style="background:#fff;color:var(--muted);font-size:12px;padding:3px 10px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.1)">${esc(dk)}</span></div>`; lastDateKey=dk; }
+    html += renderMsg(m);
+  });
+  box.innerHTML=html;
+  if(wasAtBottom) box.scrollTop=box.scrollHeight;
+  bindMsgActions(box);
+}
+function renderMsg(m){
+  const out = m.from===me.uid;
+  const reac = m.reactions?Object.entries(m.reactions).map(([k,v])=>v).join(''):'';
+  let body='';
+  if(m.deleted) body='<i style="color:var(--muted)">🚫 Este mensaje fue eliminado</i>';
+  else if(m.once){
+    if(out){ body=`<div class="oncebox" data-open="${m.id}">📷 Foto de un solo uso — ${m.viewedBy&&m.viewedBy.length?'✅ vista':'⏳ sin abrir'}</div>`; }
+    else if(m.viewedBy && m.viewedBy.includes(me.uid)){ body=`<div class="oncebox" style="opacity:.55">📷 La foto ya fue vista (ha desaparecido)</div>`; }
+    else { body=`<div class="oncebox" data-open="${m.id}">📷 Foto de un solo uso — toca para ver</div>`; }
+  }
+  else if(m.img){ body=`<img class="photo" src="${m.img}" data-viewimg="${m.img}" alt="foto">`; }
+  else { body=`<div style="white-space:pre-wrap">${esc(m.text)}</div>`; }
+  const q = m.replyTo?`<div class="qbox" data-jump="${m.replyTo.id}"><b>${esc(m.replyTo.name)}</b><br>${esc(m.replyTo.snip)}</div>`:'';
+  const star = m.star&&m.star.includes(me.uid)?'<span class="starMark">⭐</span>':'';
+  const readTick = m.readBy && m.readBy.includes(currentPeer.uid) ? 'read':'';
+  return `<div class="msg ${out?'out':'in'} ${(m.star&&m.star.includes(me.uid))?'starred':''}" data-mid="${m.id}">
+    ${star}
+    ${q}${body}
+    ${reac?`<span class="react">${reac}</span>`:''}
+    <div class="time">${fmtTime(m.ts)} ${out?`<span class="tick ${readTick}">${readTick?'✓✓':'✓'}</span>`:''}</div>
+    <div class="actions">
+      <button data-a="react" title="Reaccionar">😊</button>
+      <button data-a="reply" title="Responder">↩️</button>
+      <button data-a="star" title="Guardar">⭐</button>
+      <button data-a="copy" title="Copiar">📋</button>
+      ${out&&!m.deleted?`<button data-a="del" title="Eliminar">🗑️</button>`:''}
+    </div>
+  </div>`;
+}
+function bindMsgActions(box){
+  box.querySelectorAll('.msg .actions button').forEach(b=>{
+    b.onclick=async ev=>{
+      ev.stopPropagation();
+      const mid=b.closest('.msg').dataset.mid;
+      const ref=db.collection('chats').doc(currentChatId).collection('messages').doc(mid);
+      const a=b.dataset.a;
+      if(a==='reply'){
+        const snap=await ref.get(); const m=snap.data();
+        replyTo={id:mid, from:m.from, name:(m.from===me.uid?'Tú':(currentPeer.name||currentPeer.username)), snip:snip(m).slice(0,80)};
+        $('replyTo').textContent=replyTo.name; $('replySnip').textContent=replyTo.snip;
+        $('replyBar').classList.remove('hidden'); $('msgInput').focus();
+      }
+      if(a==='star'){
+        const snap=await ref.get(); const m=snap.data()||{};
+        const arr=m.star||[]; const i=arr.indexOf(me.uid);
+        if(i>=0) arr.splice(i,1); else arr.push(me.uid);
+        ref.update({star:arr}); toast(i>=0?'Quitado de guardados':'Mensaje guardado ⭐');
+      }
+      if(a==='copy'){ const snap=await ref.get(); navigator.clipboard.writeText(snap.data().text||'[foto]'); toast('Copiado 📋'); }
+      if(a==='del'){ if(confirm('¿Eliminar este mensaje para todos?')) ref.update({deleted:true,text:'',img:''}); }
+      if(a==='react'){
+        const EMO=['❤️','😂','😮','😢','👍','🔥'];
+        let p=b.getBoundingClientRect();
+        const pop=openModal(`<h3>Reaccionar</h3><div style="display:flex;gap:10px;font-size:30px;justify-content:space-around">${EMO.map(e=>`<button data-e="${e}" style="border:none;background:none;font-size:30px">${e}</button>`).join('')}</div>`,
+        modal=>{ modal.querySelectorAll('[data-e]').forEach(btn=>btn.onclick=async()=>{
+          const snap=await ref.get(); const rx={...(snap.data().reactions||{})};
+          if(rx[me.uid]===btn.dataset.e) delete rx[me.uid]; else rx[me.uid]=btn.dataset.e;
+          await ref.update({reactions:rx}); modal.remove();
+        });});
+      }
+    };
+  });
+  box.querySelectorAll('[data-jump]').forEach(q=>q.onclick=()=>{ const t=box.querySelector(`[data-mid="${q.dataset.jump}"]`); if(t){ t.scrollIntoView({behavior:'smooth',block:'center'}); t.style.transition='background .3s'; t.style.background='var(--accent)'; setTimeout(()=>t.style.background='',900);} });
+  box.querySelectorAll('[data-viewimg]').forEach(im=>im.onclick=()=>{ $('viewerImg').src=im.dataset.viewimg; $('viewerImgWrap').classList.remove('hidden'); });
+  $('viewerImgWrap').onclick=()=>$('viewerImgWrap').classList.add('hidden');
+  box.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openOncePhoto(el.dataset.open));
+}
+async function openOncePhoto(mid){
+  const ref=db.collection('chats').doc(currentChatId).collection('messages').doc(mid);
+  const snap=await ref.get(); const m=snap.data();
+  if(!m||!m.img) { toast('La foto ya no está disponible.'); return; }
+  $('viewerImg').src=m.img; $('viewerImgWrap').classList.remove('hidden');
+  const vb=[...(m.viewedBy||[])];
+  if(!vb.includes(me.uid)) vb.push(me.uid);
+  ref.update({viewedBy:vb, img: m.from===me.uid?m.img:firebase.firestore.FieldValue.delete(), text:firebase.firestore.FieldValue.delete(), onceOpened:true});
+  // para el receptor la imagen se borra de la BD tras verla: solo queda la caja gris.
+}
+$('replyCancel').onclick=()=>{replyTo=null;$('replyBar').classList.add('hidden');};
+
+/* ---------- Enviar ---------- */
+$('btnSend').onclick=()=>sendMessage($('msgInput').value.trim(), null, false);
+$('msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('btnSend').click();} });
+$('msgInput').addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(110,this.scrollHeight)+'px'; });
+
+async function sendMessage(text, img, once){
+  if(!text && !img) return;
+  const msg={ from:me.uid, ts:Date.now(), text:text||'', deleted:false };
+  if(img){ msg.img=img; msg.once=!!once; }
+  if(replyTo) msg.replyTo=replyTo;
+  await db.collection('chats').doc(currentChatId).collection('messages').add(msg);
+  await db.collection('chats').doc(currentChatId).set({
+    lastTs:Date.now(),
+    lastTxt: once?'📷 Foto (un solo uso)' : (img?'📷 Foto':text),
+    unread:{[currentPeer.uid]:firebase.firestore.FieldValue.increment(1)}
+  },{merge:true});
+  $('msgInput').value=''; $('msgInput').style.height='auto';
+  replyTo=null; $('replyBar').classList.add('hidden');
+}
+
+/* ---------- Adjuntar foto ---------- */
+$('btnAttach').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  askOnceFlag(async once=>{
+    const img=await compress(f);
+    sendMessage('', img, once);
+  });
+  e.target.value='';
+};
+function askOnceFlag(cb){
+  openModal(`<h3>📷 Enviar foto</h3>
+    <p style="font-size:14px;color:var(--muted)">¿Quieres que sea una <b>foto normal</b> (se queda para siempre) o de <b>un solo uso</b> (desaparece al verla)?</p>
+    <button class="btn" id="fNormal">Foto normal (para siempre)</button>
+    <button class="btn" id="fOnce" style="margin-top:8px;background:var(--muted)">Un solo uso 👁️</button>`,
+    modal=>{ modal.querySelector('#fNormal').onclick=()=>{modal.remove();cb(false);};
+             modal.querySelector('#fOnce').onclick=()=>{modal.remove();cb(true);}; });
+}
+function compress(file, maxDim=1280, quality=.72){
+  return new Promise(res=>{
+    const r=new FileReader();
+    r.onload=()=>{ const im=new Image(); im.onload=()=>{
+      let w=im.width,h=im.height; const s=Math.min(1,maxDim/Math.max(w,h)); w*=s;h*=s;
+      const cv=document.createElement('canvas'); cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(im,0,0,w,h);
+      res(cv.toDataURL('image/jpeg',quality));
+    }; im.src=r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+/* ---------- Cámara ---------- */
+$('btnCamera').onclick=openCamera;
+async function openCamera(){
+  try{ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}); }
+  catch(err){ toast('No se pudo abrir la cámara: '+err.message); return; }
+  const modal=openModal(`<h3>📷 Hacer foto</h3>
+    <video id="camPreview" autoplay playsinline></video>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" id="camShoot" style="background:var(--accent)">📸 Capturar</button>
+      <button class="btn" id="camCancel" style="background:var(--muted)">Cancelar</button>
+    </div>`,
+  modal=>{
+    const v=modal.querySelector('#camPreview'); v.srcObject=camStream;
+    modal.querySelector('#camCancel').onclick=()=>{ camStream.getTracks().forEach(t=>t.stop()); modal.remove(); };
+    modal.querySelector('#camShoot').onclick=()=>{
+      const cv=document.createElement('canvas'); cv.width=v.videoWidth; cv.height=v.videoHeight;
+      cv.getContext('2d').drawImage(v,0,0);
+      const data=cv.toDataURL('image/jpeg',.72);
+      camStream.getTracks().forEach(t=>t.stop()); modal.remove();
+      askOnceFlag(once=>sendMessage('',data,once));
+    };
+  });
+}
+
+/* ================= PERFIL ================= */
+function renderProfile(){
+  const c=$('content');
+  const savedNote='';
+  c.innerHTML=`<div style="padding:24px;text-align:center;background:var(--panel)">
+    <div class="profile-big">
+      <div id="myAvatar">${avatarHTML(me.photo,me.name||me.username)}</div>
+      <h2 style="margin:4px 0">${esc(me.name||me.username)}</h2>
+      <div style="color:var(--muted)">@${esc(me.username)}</div>
+      <div class="code-chip" id="myCode" title="Toca para copiar">Copia: ${esc(me.code)}</div>
+      <div style="font-size:12px;color:var(--muted)">Tu código de usuario — compártelo para que te añadan</div>
+      ${me.birthday?`<div style="color:var(--muted);font-size:13px">🎂 ${esc(me.birthday)}</div>`:''}
+      ${me.bio?`<div style="color:var(--muted);font-size:13px;max-width:300px">📝 ${esc(me.bio)}</div>`:''}
+    </div>
+    <button class="btn" id="editProfileBtn" style="max-width:280px;margin:0 auto">✏️ Editar perfil</button>
+    <button class="btn" id="colorBtn2" style="max-width:280px;margin:10px auto 0;background:var(--muted)">🎨 Cambiar color</button>
+    <button class="btn" id="logoutBtn" style="max-width:280px;margin:10px auto 0;background:#dfe6e9;color:#111">Cerrar sesión</button>
+  </div>
+  <div id="savedSection" style="padding:14px"><h3 style="margin-bottom:8px">⭐ Mensajes guardados</h3><div id="savedList" style="color:var(--muted);font-size:13px">Cargando…</div></div>`;
+  $('editProfileBtn').onclick=openEditProfile;
+  $('colorBtn2').onclick=showColorPicker;
+  $('logoutBtn').onclick=()=>{ if(confirm('¿Cerrar sesión?')) auth.signOut(); };
+  $('myCode').onclick=()=>{ navigator.clipboard.writeText(me.code); toast('Código copiado 📋'); };
+  loadSaved();
+}
+async function loadSaved(){
+  // busca tus mensajes guardados en todos tus chats
+  const box=$('savedList'); if(!box) return; box.innerHTML='';
+  const chats=await db.collection('chats').where('users','array-contains',me.uid).get();
+  let found=0;
+  for(const ch of chats.docs){
+    const msgs=await ch.ref.collection('messages').where('star','array-contains',me.uid).get();
+    msgs.forEach(m=>{ found++; const d=m.data();
+      box.innerHTML+=`<div class="msg in" style="max-width:100%;margin-bottom:6px">${d.text?esc(d.text):'📷 Foto'}<div class="time">${fmtDay(d.ts)}</div></div>`;
+    });
+  }
+  if(!found) box.innerHTML='Todavía no has guardado ningún mensaje. Toca ⭐ en un mensaje para guardarlo.';
+}
+
+function openEditProfile(){
+  openModal(`<h3>✏️ Editar perfil</h3>
+    <div class="profile-big"><div id="editAvatar" style="cursor:pointer">${avatarHTML(me.photo,me.name||me.username)}</div>
+    <span style="font-size:12px;color:var(--accent)" id="pickPhoto">Toca el círculo para cambiar tu foto</span></div>
+    <label>Nombre visible</label><input id="pfName" value="${esc(me.name||me.username)}">
+    <label>Cumpleaños</label><input id="pfBday" type="date" value="${esc(me.birthday||'')}">
+    <label>Sobre mí</label><textarea id="pfBio" rows="2">${esc(me.bio||'')}</textarea>
+    <button class="btn" id="pfSave">Guardar cambios</button>`,
+  modal=>{
+    let newPhoto=me.photo;
+    const fp=document.createElement('input'); fp.type='file'; fp.accept='image/*'; fp.className='hidden';
+    document.body.appendChild(fp);
+    modal.querySelector('#pickPhoto').onclick=()=>fp.click();
+    modal.querySelector('#editAvatar').onclick=()=>fp.click();
+    fp.onchange=async()=>{ if(fp.files[0]){ newPhoto=await compress(fp.files[0],600,.75); modal.querySelector('#editAvatar').innerHTML=avatarHTML(newPhoto,''); toast('Foto lista, pulsa Guardar'); } };
+    modal.querySelector('#pfSave').onclick=async()=>{
+      const name=modal.querySelector('#pfName').value.trim();
+      const bday=modal.querySelector('#pfBday').value;
+      const bio=modal.querySelector('#pfBio').value.trim();
+      if(!name){ toast('El nombre no puede estar vacío'); return; }
+      try{
+        await db.collection('users').doc(me.uid).set({name, birthday:bday, bio, photo:newPhoto},{merge:true});
+        modal.remove(); fp.remove(); toast('Perfil actualizado ✅');
+      }catch(e){ toast('No se pudo guardar: '+e.message); }
+    };
+  });
+}
+
+function openProfileModal(u, isMe){
+  openModal(`<h3>Perfil</h3>
+    <div class="profile-big">
+      ${avatarHTML(u.photo, u.name||u.username)}
+      <h2>${esc(u.name||u.username)}</h2>
+      <div style="color:var(--muted)">@${esc(u.username)} · Código: <b>${esc(u.code||'')}</b></div>
+      ${u.birthday?`<div style="color:var(--muted)">🎂 ${esc(u.birthday)}</div>`:''}
+      ${u.bio?`<div style="color:var(--muted);max-width:280px;text-align:center">📝 ${esc(u.bio)}</div>`:''}
+    </div>
+    ${!isMe&&u.uid!==me.uid?`<button class="btn" id="goChat">💬 Chatear con ${esc(u.name||u.username)}</button>`:''}`,
+  modal=>{ const g=modal.querySelector('#goChat'); if(g) g.onclick=()=>{ modal.remove(); ensureChat(u.uid, u); }; });
+}
+
+/* ================= ESTADOS ================= */
+const DAY=24*60*60*1000;
+let stUnsub=null;
+function renderStatuses(){
+  const c=$('content');
+  c.innerHTML=`<div style="padding:12px;background:var(--panel)">
+      <div class="status-item" id="myStatusRow" style="border:none;padding:6px 0">
+        <div class="ring" style="border-color:${me.statusTs&&(Date.now()-me.statusTs<DAY)?'var(--accent)':'#cfd9de'}">${avatarHTML(me.photo,me.name)}</div>
+        <div class="meta" style="flex:1"><div class="name">Mi estado</div>
+        <div style="font-size:13px;color:var(--muted)">${me.statusTs&&(Date.now()-me.statusTs<DAY)?'Publicado '+fmtTime(me.statusTs):'Toca para publicar un estado'}</div></div>
+        <button class="btn" style="width:auto;padding:8px 14px" id="newStatusBtn">＋ Estado</button>
+      </div>
+    </div>
+    <div style="padding:8px 14px;font-size:13px;color:var(--muted);background:var(--panel);border-bottom:1px solid #f0f0f0">Estados de tus contactos (24 h)</div>
+    <div id="statusList"></div>`;
+  $('myStatusRow').onclick=publishStatus;
+  $('newStatusBtn').onclick=publishStatus;
+  if(stUnsub) stUnsub();
+  stUnsub=db.collection('statuses').where('ts','>',Date.now()-DAY).onSnapshot(async snap=>{
+    // solo de mis contactos (con quien tengo chat)
+    const chats=await db.collection('chats').where('users','array-contains',me.uid).get();
+    const peerSet=new Set(); chats.forEach(ch=>ch.data().users.forEach(u=>{if(u!==me.uid)peerSet.add(u);}));
+    const docs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>peerSet.has(s.uid)).sort((a,b)=>a.ts-b.ts);
+    const list=$('statusList');
+    if(!list) return;
+    if(!docs.length){ list.innerHTML=`<div class="empty">Sin estados de contactos ahora mismo.</div>`; return; }
+    const byUser={}; docs.forEach(s=>(byUser[s.uid]=byUser[s.uid]||[]).push(s));
+    list.innerHTML=Object.entries(byUser).map(([uid,arr])=>{
+      const seen=arr.every(s=>(s.viewers||[]).includes(me.uid));
+      return `<div class="status-item" data-uid="${uid}" data-ids="${arr.map(s=>s.id).join(',')}">
+        <div class="ring ${seen?'seen':''}">${avatarHTML(arr[0].photo,arr[0].name)}</div>
+        <div class="meta"><div class="name">${esc(arr[0].name)}</div><div style="font-size:13px;color:var(--muted)">${fmtTime(arr[arr.length-1].ts)}</div></div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.status-item').forEach(el=>el.onclick=()=>viewStatuses(el.dataset.uid, el.dataset.ids.split(',')));
+  });
+}
+function publishStatus(){
+  openModal(`<h3>＋ Nuevo estado</h3>
+    <label>Texto del estado</label><textarea id="stText" rows="3" placeholder="¿Qué estás pensando?"></textarea>
+    <label>O una foto</label><input type="file" id="stFile" accept="image/*">
+    <div id="stPrev" style="margin-top:8px"></div>
+    <button class="btn" id="stGo">Publicar estado</button>`,
+  modal=>{
+    let img='';
+    modal.querySelector('#stFile').onchange=async e=>{
+      if(e.target.files[0]){ img=await compress(e.target.files[0]); modal.querySelector('#stPrev').innerHTML=`<img src="${img}" style="max-width:100%;border-radius:8px">`; }
+    };
+    modal.querySelector('#stGo').onclick=async()=>{
+      const text=modal.querySelector('#stText').value.trim();
+      if(!text&&!img){ toast('Escribe algo o elige una foto'); return; }
+      await db.collection('statuses').add({uid:me.uid,name:me.name||me.username,photo:me.photo||'',text,img,ts:Date.now(),viewers:[]});
+      await db.collection('users').doc(me.uid).update({statusTs:Date.now()});
+      modal.remove(); toast('Estado publicado ✅');
+    };
+  });
+}
+async function viewStatuses(uid, ids){
+  // barra de progreso estilo WhatsApp
+  const wrap=document.createElement('div'); wrap.className='status-viewer';
+  document.body.appendChild(wrap);
+  let i=0;
+  const docs=await Promise.all(ids.map(id=>db.collection('statuses').doc(id).get().then(d=>({id, ...d.data()}))));
+  const user=await db.collection('users').doc(uid).get().then(d=>d.data());
+  function show(){
+    const s=docs[i]; if(!s){ wrap.remove(); return; }
+    db.collection('statuses').doc(s.id).update({viewers:firebase.firestore.FieldValue.arrayUnion(me.uid)}).catch(()=>{});
+    const total=docs.length;
+    wrap.innerHTML=`<div class="bar" style="width:${(i/total)*100}%"></div>
+      <div class="top">${avatarHTML(s.photo,s.name)}<div><b>${esc(s.name)}</b><div style="font-size:12px;opacity:.7">${fmtTime(s.ts)}</div></div><button class="x">✕</button></div>
+      ${s.img?`<img src="${s.img}">`:''}
+      ${s.text?`<div class="stext">${esc(s.text)}</div>`:''}
+      <div class="viewer-list">${(s.viewers||[]).length} visualización(es) ${uid===me.uid?'· <b id="vwList">ver quién</b>':''}</div>
+      <div style="position:absolute;bottom:0;left:0;right:0;display:flex"><div id="prevS" style="flex:1;padding:18px;color:#fff4">◀</div><div id="nextS" style="flex:1;padding:18px;text-align:right;color:#fff4">▶</div></div>`;
+    requestAnimationFrame(()=>{ const bar=wrap.querySelector('.bar'); let w=(i/total)*100; const t0=Date.now();
+      const iv=setInterval(()=>{ w=(i/total)*100+((Date.now()-t0)/5000)*(100/total); if(w>=(i+1)/total*100){clearInterval(iv);} bar.style.width=Math.min(w,100)+'%'; },80);
+      wrap.dataset.iv=iv; });
+    wrap.querySelector('.x').onclick=()=>{ clearInterval(+wrap.dataset.iv); wrap.remove(); };
+    wrap.querySelector('#prevS').onclick=()=>{ if(i>0){i--;clearInterval(+wrap.dataset.iv);show();} };
+    wrap.querySelector('#nextS').onclick=()=>{ clearInterval(+wrap.dataset.iv); if(i<docs.length-1){i++;show();} else wrap.remove(); };
+    const vl=wrap.querySelector('#vwList');
+    if(vl) vl.onclick=async()=>{
+      const names=await Promise.all((s.viewers||[]).map(u=>db.collection('users').doc(u).get().then(d=>(d.data()||{}).username||'usuario')));
+      alert('Visto por: '+names.join(', '));
+    };
+  }
+  show();
+}
+
+/* fin del bloque firebase */
+}
+</script>
+</body>
+</html>
