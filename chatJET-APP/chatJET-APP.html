@@ -596,7 +596,7 @@ function renderMsg(m){
   let body='';
   if(m.deleted) body='<i style="color:var(--muted)">🚫 Este mensaje fue eliminado</i>';
   else if(m.once){
-    if(out){ body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto — ${m.viewedBy&&m.viewedBy.length?'- abierta':''}</div>`; }
+    if(out){ body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto ${m.viewedBy&&m.viewedBy.length?' — abierta':''}</div>`; }
     else if(m.viewedBy && m.viewedBy.includes(me.uid)){ body=`<div class="oncebox" style="opacity:.55">📷 La foto ya fue vista (ha desaparecido)</div>`; }
     else { body=`<div class="oncebox" data-open="${m.id}">1 Foto</div>`; }
   }
