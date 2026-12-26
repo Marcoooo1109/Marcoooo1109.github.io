@@ -11,55 +11,47 @@ PASOS EN FIREBASE (5 minutos)
 -----------------------------
 1. Consola Firebase -> Authentication -> Sign-in method:
    activa "Correo electronico/contrasena" (Email/Password).
-   (ChatJET convierte internamente el nombre de usuario en un email,
-   tu solo usas usuario y contrasena.)
 
 2. Firestore Database -> Pestana "Reglas" -> borra todo, pega el
    contenido de REGLAS-FIRESTORE.txt -> Publicar.
-   Estas reglas mantienen tu app de reservas intacta y anaden
-   ChatJET con acceso solo para usuarios autenticados.
 
-3. La primera vez que abras un chat, Firestore te pedira crear un
-   indice compuesto (campos: users array-contains + lastTs).
-   Aparecera un enlace directo en la consola; aceptalo y espera
-   unos minutos a que se compile.
+3. Authentication -> Settings -> Dominios autorizados:
+   anade el dominio donde publiques la web (por ejemplo perlora.eu).
 
-4. Authentication -> Settings (Configuracion) -> Dominios autorizados:
-   anade el dominio donde publiques la web (por ejemplo perlora.eu
-   o el subdominio que uses en OVH). "localhost" ya funciona.
+4. SUBIR A TU HOSTING OVH: sube chatjet.html (renombrado a
+   index.html si quieres que sea la pagina principal de la carpeta)
+   o ablo con doble clic desde tu ordenador.
 
-5. SUBIR A TU HOSTING OVH (perlora.eu):
-   - Entra en el gestor de archivos de OVH (o por FTP con FileZilla).
-   - Sube chatjet.html a la carpeta que quieras, por ejemplo "www/"
-     o "juan/", y renombralo a "index.html" si quieres que sea la
-     pagina principal de esa carpeta.
-   - Abre https://perlora.eu/ (o el subdominio correspondiente) y ya
-     puedes registrarte y chatear.
-   Tambien puedes abrirlo con doble clic desde tu ordenador.
+IMPORTANTE
+----------
+- El codigo JET-XXXXXX de cada persona se genera cuando esa
+  persona INICIA SESION en ChatJET.
+- Al escribir un codigo en "+ Nuevo chat" se comprueba solo y al
+  pulsar el boton veras el progreso paso a paso. Si falla, el
+  error exacto se queda escrito en ROJO en la ventana.
+- Al crear un chat la app NO comprueba antes si existe (eso esta
+  prohibido por las reglas): lo crea con set+merge directamente.
+- Si un oyente de chats/mensajes da error (p.ej. al publicar
+  reglas), la app reintenta sola cada 5 segundos.
+- Esta version NO necesita indices en Firestore.
 
 COMO FUNCIONA
 -------------
-- Al registrarte recibes un codigo JET-XXXXXX (ventana al crear la
-  cuenta; tambien en Perfil y al pulsar el boton +).
-- Comparte ese codigo: la otra persona pulsa +, pone tu codigo y
-  se crea el chat.
 - Navegacion con la barra inferior: Chats, Estados y Perfil.
+- Tu codigo esta en: Perfil, en la ventana del boton +, y en la
+  ventana que sale al registrarte.
 - En el chat: Adjuntar foto (clip), Hacer foto con la camara,
   Responder, Reaccionar con emojis, Guardar (estrella), Copiar,
   Eliminar.
-- Fotos de un solo uso: al capturar o adjuntar eliges si la foto
-  es "normal" (para siempre) o "de un solo uso" (desaparece de la
-  base de datos cuando el receptor la ve).
-- Estados: publica texto o foto, caduca a las 24 horas, ves quien
-  lo ha mirado.
+- Fotos de un solo uso: eliges al enviar si es "normal" o "de un
+  solo uso" (desaparece de la base de datos cuando la ve).
+- Estados: texto o foto, caducan a las 24 horas, ves quien lo miro.
 - Color del tema: boton de la paleta en la barra superior.
-- Editar perfil: Perfil -> "Editar perfil" -> Guardar cambios.
 
 NOTAS
 -----
 - Si te registraste con una version antigua y tu perfil no llego a
-  crearse, la app lo repara sola al entrar: se genera un codigo
-  nuevo automaticamente.
+  crearse, la app lo repara sola al entrar.
 - Las fotos se comprimen y se guardan dentro de Firestore, no
   necesitas Firebase Storage.
 - Si un dia regeneras la API key en la consola, actualiza el bloque
