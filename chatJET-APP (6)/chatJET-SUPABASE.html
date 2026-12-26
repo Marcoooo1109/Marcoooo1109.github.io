@@ -1122,10 +1122,11 @@ function addByCode(){
   };
 }
 async function crearGrupo(){
-  const {data:cts}=await sb.from('contacts').select('*').eq('owner',me.id);
-  if(!cts||!cts.length){ toast('Primero añade contactos: chatea 1 a 1 con alguien'); return; }
+  const ids=new Set();
+  chats.forEach(c=>{ if(!c.is_group) (c.users||[]).forEach(u=>{ if(u!==me.id) ids.add(u); }); });
+  if(!ids.size){ toast('Primero abre un chat 1 a 1 con alguien'); return; }
   const opts=[];
-  for(const c of cts){ const u=await userById(c.contact); if(!u) continue;
+  for(const cid of ids){ const u=await userById(cid); if(!u) continue;
     opts.push(`<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px"><input type="checkbox" value="${u.id}"> ${esc(u.name||u.username)}</label>`); }
   const w=openModal(`<h3>👥 Crear grupo</h3>
     <label style="font-size:13px;color:var(--muted)">Nombre del grupo</label>
@@ -1306,6 +1307,102 @@ function setupRealtimeChats(){
     .subscribe();
 }
 setupRealtimeChats();
+/* ============ AÑADIDO 6: abrir chats (1 a 1 y grupos) + borrar grupo ============ */
+const grpDelBtn=document.createElement('button');
+grpDelBtn.className='icon-btn'; grpDelBtn.title='Borrar grupo'; grpDelBtn.textContent='🗑️';
+grpDelBtn.onclick=async()=>{
+  const c=currentChatDoc;
+  if(!c||!c.is_group) return;
+  if(!confirm('¿Borrar el grupo "'+(c.name||'')+'" con TODOS sus mensajes? Esta acción no se puede deshacer.')) return;
+  if(chatChannel){ chatChannel.unsubscribe(); chatChannel=null; }
+  await sb.from('messages').delete().eq('chat_id',c.id);
+  await sb.from('chats').delete().eq('id',c.id);
+  chats=chats.filter(x=>x.id!==c.id);
+  currentChatId=null; currentPeer=null; currentChatDoc=null; msgs=[];
+  $('chatView').classList.add('hidden');
+  renderChatsView();
+  toast('Grupo borrado 🗑️');
+};
+
+openChat=async function(chatId, peer){
+  const c=chats.find(x=>x.id===chatId)||currentChatDoc;
+  const grp=!!(c&&c.is_group);
+  currentChatId=chatId; replyTo=null; currentPeer=grp?null:peer;
+  $('replyBar').classList.add('hidden');
+
+  let p=null;
+  if(!grp) p=await userById(peer);
+
+  // cabecera
+  if(grp){
+    $('chatName').textContent='👥 '+(c.name||'Grupo');
+    $('chatAvatar').outerHTML='<div class="avatar" id="chatAvatar" style="background:var(--accent);display:flex;align-items:center;justify-content:center">👥</div>';
+    if(!$('chatHeader').contains(grpDelBtn)) $('chatHeader').appendChild(grpDelBtn);
+    grpDelBtn.style.display='';
+  }else{
+    $('chatName').textContent=(p&&(p.name||p.username))||'Usuario';
+    $('chatAvatar').outerHTML=avatarHTML(p&&p.photo,(p&&p.name)||'U').replace('class="avatar"','class="avatar" id="chatAvatar"');
+    grpDelBtn.style.display='none';
+  }
+  $('chatView').classList.remove('hidden');
+
+  // mensajes
+  const {data}=await sb.from('messages').select('*').eq('chat_id',chatId).order('ts',{ascending:true}).limit(300);
+  msgs=data||[];
+
+  // tiempo real
+  if(chatChannel) chatChannel.unsubscribe();
+  chatChannel=sb.channel('chat-'+chatId)
+    .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'chat_id=eq.'+chatId},payload=>{
+      const m=payload.new;
+      if(payload.eventType==='INSERT'||payload.event==='INSERT'){
+        if(!msgs.find(x=>x.id===m.id)) msgs.push(m);
+      }else{
+        const i=msgs.findIndex(x=>x.id===m.id);
+        if(i>=0) msgs[i]=m;
+      }
+      renderMessages();
+      if(m.sender!==me.id) marcarLeido(chatId);
+    })
+    .subscribe();
+
+  // doc del chat + no leídos + última vez
+  const {data:cd}=await sb.from('chats').select('*').eq('id',chatId).maybeSingle();
+  currentChatDoc=cd||c||{};
+  const unread={...(currentChatDoc.unread||{})};
+  if(unread[me.id]){
+    unread[me.id]=0;
+    sb.from('chats').update({unread}).eq('id',chatId).then(()=>{});
+  }
+  sb.from('chats').update({last_seen:{...(currentChatDoc.last_seen||{}),[me.id]:Date.now()}}).eq('id',chatId).then(()=>{});
+
+  // guardar contacto (solo 1 a 1)
+  if(!grp && peer){
+    const dup=await sb.from('contacts').select('id').eq('owner',me.id).eq('contact',peer).maybeSingle();
+    if(!dup){
+      const u=await userById(peer);
+      await sb.from('contacts').insert({owner:me.id,contact:peer,name:(u&&(u.name||u.username))||'',created:Date.now()});
+    }
+  }
+
+  await marcarLeido(chatId);
+
+  // subtítulo de la cabecera
+  if(grp){
+    const others=(currentChatDoc.users||[]).filter(u=>u!==me.id);
+    const names=(await Promise.all(others.map(userById))).filter(Boolean).map(u=>u.name||u.username);
+    $('chatStatus').textContent=(currentChatDoc.users||[]).length+' participantes: '+names.join(', ');
+  }else if(p && p.privacy_lastseen!=='nadie'){
+    const ls=(currentChatDoc.last_seen||{})[peer]||0;
+    $('chatStatus').textContent = ls&&(Date.now()-ls)<70000 ? 'en línea' : (ls?'últ. vez '+fmtTime(ls):'');
+  }else{
+    $('chatStatus').textContent='';
+  }
+
+  renderMessages();
+  $('messages').scrollTop=$('messages').scrollHeight;
+  $('msgInput').focus();
+};
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
