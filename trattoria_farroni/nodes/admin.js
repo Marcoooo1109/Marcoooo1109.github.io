@@ -10,6 +10,7 @@ const filtro = document.getElementById("admin-filtro");
 
 let todasLasReservas = [];
 
+//
 
 // LOGIN: iniciar sesión con Firebase Authentication
 
