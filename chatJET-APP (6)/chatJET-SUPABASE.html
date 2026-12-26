@@ -986,6 +986,326 @@ $('chatViewProfile').onclick=async()=>{
     ${u.bday?`<p style="text-align:center;color:var(--muted);font-size:13px">🎂 ${esc(u.bday)}</p>`:''}
     <p style="text-align:center;margin-top:8px"><span class="code-chip" style="font-size:14px;padding:4px 12px">${esc(u.code)}</span></p>`);
 };
+/* ============ BLOQUE COMBO: grupos + editar + última vez ============ */
+const NAMES=['#2f6ed3','#0a7d5c','#7c3aed','#c0392b','#d35400','#16607d','#b8308f','#475569'];
+function nameColor(uid){ let h=0; for(const c of String(uid)) h=(h*31+c.charCodeAt(0))>>>0; return NAMES[h%NAMES.length]; }
+function senderNameOf(uid){ const u=userCache.get(uid); return (u&&(u.name||u.username))||'Usuario'; }
+
+/* --- ticks ✓✓ que entienden grupos --- */
+function ticksFor(m){
+  if(m.sender!==me.id) return '';
+  const doc=currentChatDoc||{};
+  if(doc.is_group){
+    const others=(doc.users||[]).filter(u=>u!==me.id);
+    const nread=others.filter(u=>(m.read_by||[]).includes(u)).length;
+    if(others.length && nread>=others.length) return '<span class="tick read">✓✓</span>';
+    if(nread>0) return '<span class="tick delivered">✓✓</span>';
+    return '<span class="tick">✓</span>';
+  }
+  const read=(m.read_by||[]).includes(currentPeer);
+  const seen=(doc.last_seen&&doc.last_seen[currentPeer])||0;
+  if(read) return '<span class="tick read">✓✓</span>';
+  if(seen>=m.ts) return '<span class="tick delivered">✓✓</span>';
+  return '<span class="tick">✓</span>';
+}
+
+/* --- abrir chat que entiende grupos + última vez --- */
+const _openChatG=openChat;
+openChat=async function(id, peer){
+  const c=chats.find(x=>x.id===id);
+  if(c && c.is_group){
+    await _openChatG(id, null);
+    $('chatName').textContent='👥 '+(c.name||'Grupo');
+    const others=(c.users||[]).filter(u=>u!==me.id);
+    const names=(await Promise.all(others.map(userById))).filter(Boolean).map(u=>u.name||u.username);
+    $('chatStatus').textContent=(c.users||[]).length+' participantes: '+names.join(', ');
+    $('chatAvatar').outerHTML='<div class="avatar" id="chatAvatar" style="background:var(--accent);display:flex;align-items:center;justify-content:center">👥</div>';
+  }else{
+    await _openChatG(id, peer);
+    const p=peer?await userById(peer):null;
+    if(p && p.privacy_lastseen!=='nadie'){
+      const ls=(currentChatDoc&&currentChatDoc.last_seen&&currentChatDoc.last_seen[peer])||0;
+      $('chatStatus').textContent = ls&&(Date.now()-ls)<70000 ? 'en línea' : (ls?'últ. vez '+fmtTime(ls):'');
+    } else $('chatStatus').textContent='';
+  }
+};
+
+/* --- enviar en grupos: el contador rojo sube para todos los miembros --- */
+const _sendMessageG=sendMessage;
+sendMessage=async function(text, img, once, audioObj){
+  await _sendMessageG(text, img, once, audioObj);
+  const c=currentChatDoc;
+  if(!c||!c.is_group) return;
+  const unread={...(c.unread||{})};
+  (c.users||[]).forEach(u=>{ if(u!==me.id) unread[u]=(unread[u]||0)+1; });
+  await sb.from('chats').update({unread}).eq('id',c.id);
+  c.unread=unread;
+};
+
+/* --- lista de chats que enseña los grupos --- */
+async function renderChatsView(){
+  const items=[];
+  for(const ch of chats){
+    let title, av, uid='';
+    if(ch.is_group){
+      title='👥 '+esc(ch.name||'Grupo');
+      av='<div class="avatar" style="background:var(--accent);display:flex;align-items:center;justify-content:center">👥</div>';
+    }else{
+      uid=ch.users.find(x=>x!==me.id)||'';
+      const p=await userById(uid);
+      title=esc((p&&(p.name||p.username))||'Usuario');
+      av=avatarHTML(p&&p.photo,(p&&p.name)||'U');
+    }
+    const unread=(ch.unread||{})[me.id]||0;
+    items.push(`<div class="chat-item" data-id="${ch.id}" data-peer="${uid}">
+      ${av}
+      <div class="meta">
+        <div class="row1"><span class="name">${title}</span><span class="time">${ch.last_ts?fmtTime(ch.last_ts):''}</span></div>
+        <div class="row1"><span class="prev" style="color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.last_txt||'(sin mensajes)')}</span>${unread?`<span class="badge">${unread}</span>`:''}</div>
+      </div></div>`);
+  }
+  $('content').innerHTML = items.length?items.join('') : `<div class="empty" style="padding:60px 20px;text-align:center;color:var(--muted)">Sin chats todavía.<br>Pulsa ➕ para añadir a alguien con su código JET<br>o para crear un grupo.</div>`;
+  document.querySelectorAll('.chat-item').forEach(el=>el.onclick=()=>openChat(el.dataset.id, el.dataset.peer||null));
+}
+
+/* --- notificaciones que entienden grupos --- */
+function notifChat(c){
+  if(typeof Notification==='undefined'||Notification.permission!=='granted') return;
+  if(!c.last_txt || currentChatId===c.id) return;
+  if(c.is_group){
+    try{ const n=new Notification('👥 '+(c.name||'Grupo'),{body:c.last_txt,tag:'chatjet-'+c.id});
+      n.onclick=()=>{ window.focus(); openChat(c.id,null); n.close(); }; }catch(e){}
+    return;
+  }
+  const peerUid=c.users.find(x=>x!==me.id);
+  userById(peerUid).then(p=>{
+    if(!p) return;
+    try{ const n=new Notification('💬 '+(p.name||p.username),{body:c.last_txt,tag:'chatjet-'+c.id});
+      n.onclick=()=>{ window.focus(); openChat(c.id,peerUid); n.close(); }; }catch(e){}
+  });
+}
+
+/* --- menú ➕ con las dos opciones --- */
+$('btnNewChat').onclick=()=>{
+  const w=openModal(`<h3>➕ Nuevo</h3><div class="menu">
+    <button id="mAdd">➕ Añadir a alguien por código JET</button>
+    <button id="mGroup">👥 Crear un grupo</button>
+  </div>`);
+  w.querySelector('#mAdd').onclick=()=>{ w.remove(); addByCode(); };
+  w.querySelector('#mGroup').onclick=()=>{ w.remove(); crearGrupo(); };
+};
+function addByCode(){
+  const w=openModal(`<h3>➕ Nuevo chat</h3>
+    <p style="font-size:14px;color:var(--muted)">Escribe el código JET de la persona (ej. JET-9XK2QA):</p>
+    <input id="codeIn" placeholder="JET-XXXXXX" style="width:100%;padding:10px;border:1px solid #ccd6df;border-radius:8px;font-size:15px;text-transform:uppercase;font-family:inherit">
+    <div id="codeSt" style="font-size:13px;min-height:18px;margin-top:6px"></div>
+    <button class="btn" id="codeGo" style="width:100%;margin-top:8px">Buscar y abrir chat</button>`);
+  const inp=w.querySelector('#codeIn'); inp.focus();
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter') w.querySelector('#codeGo').click(); });
+  w.querySelector('#codeGo').onclick=async()=>{
+    const st=w.querySelector('#codeSt');
+    const code=inp.value.trim().toUpperCase();
+    if(!/^JET-[A-Z0-9]{6}$/.test(code)){ st.textContent='Formato: JET-XXXXXX'; return; }
+    st.textContent='Buscando…';
+    const p=await userByCode(code);
+    if(!p){ st.textContent='Nadie tiene ese código'; return; }
+    if(p.id===me.id){ st.textContent='Ese es tu propio código 🙂'; return; }
+    const id=[me.id,p.id].sort().join('_');
+    const {data:exists}=await sb.from('chats').select('id').eq('id',id).maybeSingle();
+    if(!exists){
+      const {error}=await sb.from('chats').insert({id, users:[me.id,p.id].sort(), unread:{}, last_seen:{}, last_ts:0, last_txt:''});
+      if(error){ st.textContent='Error: '+error.message; return; }
+    }
+    w.remove();
+    userCache.set(p.id,p);
+    openChat(id,p.id);
+  };
+}
+async function crearGrupo(){
+  const {data:cts}=await sb.from('contacts').select('*').eq('owner',me.id);
+  if(!cts||!cts.length){ toast('Primero añade contactos: chatea 1 a 1 con alguien'); return; }
+  const opts=[];
+  for(const c of cts){ const u=await userById(c.contact); if(!u) continue;
+    opts.push(`<label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px"><input type="checkbox" value="${u.id}"> ${esc(u.name||u.username)}</label>`); }
+  const w=openModal(`<h3>👥 Crear grupo</h3>
+    <label style="font-size:13px;color:var(--muted)">Nombre del grupo</label>
+    <input id="grpName" placeholder="ej. La familia" style="width:100%;padding:10px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit;font-size:15px;margin:4px 0 10px">
+    <label style="font-size:13px;color:var(--muted)">Miembros</label>
+    <div style="max-height:220px;overflow:auto">${opts.join('')}</div>
+    <button class="btn" id="grpGo" style="width:100%;margin-top:12px">Crear grupo</button>`);
+  w.querySelector('#grpGo').onclick=async()=>{
+    const name=w.querySelector('#grpName').value.trim();
+    if(!name){ toast('Ponle un nombre al grupo'); return; }
+    const sel=[...w.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value);
+    if(!sel.length){ toast('Elige al menos a una persona'); return; }
+    const id='grp-'+crypto.randomUUID();
+    const users=[me.id,...sel];
+    const {error}=await sb.from('chats').insert({id, users, name, is_group:true, unread:{}, last_seen:{}, last_ts:Date.now(), last_txt:''});
+    if(error){ toast('Error: '+error.message); return; }
+    w.remove();
+    chats.unshift({id, users, name, is_group:true, unread:{}, last_seen:{}, last_ts:Date.now(), last_txt:''});
+    openChat(id,null);
+  };
+}
+
+/* --- renderizar mensajes: grupos + editar + audios (versión final) --- */
+function renderMessages(){
+  const grp=currentChatDoc&&currentChatDoc.is_group;
+  const missing=new Set();
+  let html='';
+  for(const m of msgs){
+    const out=m.sender===me.id;
+    if(grp && !out && !userCache.has(m.sender)) missing.add(m.sender);
+    let body='';
+    if(m.deleted){ body='<i style="color:var(--muted)">🚫 Mensaje eliminado</i>'; }
+    else if(m.audio){
+      body=`<div class="audioB" data-play="${m.id}" style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:160px">
+        <span class="playIco" style="font-size:18px">▶️</span>
+        <div style="flex:1">
+          <div style="height:4px;background:rgba(0,0,0,.15);border-radius:2px"><div class="audioProg" style="height:4px;background:var(--accent);border-radius:2px;width:0%"></div></div>
+          <span class="audioT" style="font-size:11px;color:var(--muted)">0:00 / ${fmtDur(m.audio_dur)}</span>
+        </div></div>`;
+    }
+    else if(m.once){
+      if(out){ body=`<div class="oncebox">📷 1 Foto${m.once_viewed?' · Abierto':''}</div>`; }
+      else if(m.once_viewed||!m.img){ body='<div class="oncebox" style="opacity:.55">📷 Abierto</div>'; }
+      else{ body=`<div class="oncebox" data-open="${m.id}">📷 1 Foto</div>`; }
+    }
+    else if(m.img){ body=`<img class="photo" src="${m.img}" data-view="${m.id}">`; }
+    else { body=esc(m.text); }
+    const senderName=(grp&&!out)?`<div class="sender" style="color:${nameColor(m.sender)}">${esc(senderNameOf(m.sender))}</div>`:'';
+    const q=m.reply?`<div class="qbox" data-jump="${m.reply.id}"><b>${esc(m.reply.name)}</b><br>${esc(m.reply.text||'📷 Foto')}</div>`:'';
+    const reacts=Object.entries(m.reactions||{}).filter(([e,us])=>us&&us.length);
+    const rhtml=reacts.map(([e,us])=>`<span class="react" data-react="${m.id}" data-emoji="${e}">${e} ${us.length}</span>`).join('');
+    const star=(m.saved_by||[]).includes(me.id)?'<span class="starMark">⭐</span>':'';
+    const acts=`<div class="actions">
+      <button data-a="react" data-id="${m.id}" title="Reaccionar">😊</button>
+      <button data-a="reply" data-id="${m.id}" title="Responder">↩️</button>
+      ${out&&m.text&&!m.deleted?'<button data-a="edit" data-id="${m.id}" title="Editar">✏️</button>':''}
+      <button data-a="save" data-id="${m.id}" title="Guardar">⭐</button>
+      <button data-a="copy" data-id="${m.id}" title="Copiar">⧉</button>
+      ${out?`<button data-a="del" data-id="${m.id}" title="Eliminar">🗑️</button>`:''}
+    </div>`;
+    html+=`<div class="msg ${out?'out':'in'} ${star?'starred':''}" id="m${m.id}">${star}${senderName}${q}${body}${acts}${rhtml}
+      <div class="time">${m.edited?'<i style="font-size:10px;color:var(--muted);font-style:normal">editado</i> ':''}${fmtTime(m.ts)} ${out?ticksFor(m):''}</div></div>`;
+  }
+  $('messages').innerHTML=html;
+  if(missing.size){
+    Promise.all([...missing].map(uid=>userById(uid).then(u=>{ if(!u) userCache.set(uid,{name:'Usuario'}); return u; })))
+      .then(()=>renderMessages());
+  }
+  $('messages').querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{ $('viewerImg').src=el.src; $('viewerImgWrap').classList.remove('hidden'); });
+  $('messages').querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>abrirOnce(el.dataset.open));
+  $('messages').querySelectorAll('[data-react]').forEach(el=>el.onclick=()=>toggleReact(el.dataset.react,el.dataset.emoji));
+  $('messages').querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>{ const t=$('m'+el.dataset.jump); if(t){ t.scrollIntoView({behavior:'smooth'}); t.style.outline='2px solid var(--accent)'; setTimeout(()=>t.style.outline='',1200);} });
+  $('messages').querySelectorAll('.actions button').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); accion(b.dataset.a, b.dataset.id); });
+  $('messages').querySelectorAll('[data-play]').forEach(el=>el.onclick=()=>{
+    const mid=el.dataset.play; const m=msgs.find(x=>x.id==mid); if(!m||!m.audio) return;
+    let a=audioPlayers.get(mid);
+    if(!a){
+      a=new Audio(m.audio); audioPlayers.set(mid,a);
+      a.ontimeupdate=()=>{ const d=a.duration&&isFinite(a.duration)?a.duration:(m.audio_dur||1); const p=el.querySelector('.audioProg'); if(p) p.style.width=Math.min(100,a.currentTime/d*100)+'%'; const t=el.querySelector('.audioT'); if(t) t.textContent=fmtDur(a.currentTime)+' / '+fmtDur(d); };
+      a.onended=()=>{ el.querySelector('.playIco').textContent='▶️'; };
+    }
+    if(a.paused){ audioPlayers.forEach(o=>{ if(o!==a) o.pause(); }); a.play().then(()=>{ el.querySelector('.playIco').textContent='⏸️'; }).catch(err=>toast('ERROR AUDIO: '+err.name)); }
+    else{ a.pause(); el.querySelector('.playIco').textContent='▶️'; }
+  });
+}
+
+/* --- acciones de mensaje (versión final: responde bien + edita) --- */
+async function accion(a, mid){
+  const m=msgs.find(x=>x.id==mid); if(!m) return;
+  if(a==='reply'){
+    const p=await userById(m.sender);
+    replyTo={id:m.id, name:(p&&(p.name||p.username))||'Yo', text:m.text||'📷 Foto'};
+    $('replyTo').textContent=replyTo.name;
+    $('replySnip').textContent=(m.text||'📷 Foto').slice(0,60);
+    $('replyBar').classList.remove('hidden');
+    $('msgInput').focus();
+  }
+  else if(a==='edit'){
+    if(m.sender!==me.id||m.deleted||!m.text) return;
+    const nuevo=prompt('Editar mensaje:', m.text);
+    if(nuevo===null) return;
+    const t=nuevo.trim();
+    if(!t){ toast('El mensaje no puede quedar vacío'); return; }
+    m.text=t; m.edited=true;
+    await sb.from('messages').update({text:t, edited:true}).eq('id',mid);
+    renderMessages(); toast('Mensaje editado ✏️');
+  }
+  else if(a==='copy'){ navigator.clipboard.writeText(m.text||''); toast('Copiado 📋'); }
+  else if(a==='del'){
+    await sb.from('messages').update({deleted:true,text:'',img:null}).eq('id',mid);
+    m.deleted=true; m.text=''; m.img=null; renderMessages(); toast('Mensaje eliminado');
+  }
+  else if(a==='save'){
+    const s=new Set(m.saved_by||[]);
+    if(s.has(me.id)) s.delete(me.id); else s.add(me.id);
+    m.saved_by=[...s];
+    await sb.from('messages').update({saved_by:m.saved_by}).eq('id',mid);
+    renderMessages(); toast(s.has(me.id)?'Guardado ⭐':'Quitado de guardados');
+  }
+  else if(a==='react'){
+    const w=openModal(`<h3>Reaccionar</h3><div class="menu">${['❤️','😂','👍','😮','😢','🙏'].map(e=>`<button data-e="${e}" style="font-size:20px">${e}</button>`).join('')}</div>`);
+    w.querySelectorAll('button').forEach(b=>b.onclick=()=>{ toggleReact(mid,b.dataset.e); w.remove(); });
+  }
+}
+
+/* --- fotos de un solo uso con avisos de por qué no abren --- */
+async function abrirOnce(mid){
+  const m=msgs.find(x=>x.id==mid);
+  if(!m){ toast('Mensaje no encontrado'); return; }
+  if(m.sender===me.id){ toast('Solo quien la recibe puede abrirla'); return; }
+  if(m.once_viewed||!m.img){ toast('Esta foto ya fue abierta'); return; }
+  $('viewerImg').src=m.img; $('viewerImgWrap').classList.remove('hidden');
+  m.once_viewed=true; m.img=null;
+  await sb.from('messages').update({once_viewed:true,img:null}).eq('id',mid);
+  renderMessages();
+}
+
+/* ============ AÑADIDO 4: acciones al mantener pulsado (móvil) ============ */
+function menuAcciones(mid){
+  const m=msgs.find(x=>x.id==mid); if(!m) return;
+  const out=m.sender===me.id;
+  const w=openModal(`<h3>Mensaje</h3><div class="menu">
+    <button data-a="react">😊 Reaccionar</button>
+    <button data-a="reply">↩️ Responder</button>
+    ${out&&m.text&&!m.deleted?'<button data-a="edit">✏️ Editar</button>':''}
+    <button data-a="save">⭐ Guardar</button>
+    <button data-a="copy">⧉ Copiar texto</button>
+    ${out?'<button data-a="del">🗑️ Eliminar</button>':''}
+  </div>`);
+  w.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ w.remove(); accion(b.dataset.a,mid); });
+}
+const _renderMens=renderMessages;
+renderMessages=function(){
+  _renderMens();
+  document.querySelectorAll('#messages .msg').forEach(el=>{
+    let t=null, moved=false;
+    el.addEventListener('touchstart',()=>{ moved=false; t=setTimeout(()=>{ if(!moved) menuAcciones(el.id.slice(1)); },550); },{passive:true});
+    el.addEventListener('touchmove',()=>{ moved=true; clearTimeout(t); },{passive:true});
+    el.addEventListener('touchend',()=>clearTimeout(t),{passive:true});
+    el.addEventListener('contextmenu',e=>{ e.preventDefault(); menuAcciones(el.id.slice(1)); });
+  });
+};
+
+/* ============ AÑADIDO 5: lista de chats en tiempo real ============ */
+let listCh=null;
+function setupRealtimeChats(){
+  if(listCh) listCh.unsubscribe();
+  listCh=sb.channel('mychats')
+    .on('postgres_changes',{event:'*',schema:'public',table:'chats'},p=>{
+      const c=p.new; if(!c||!me) return;
+      if(!(c.users||[]).includes(me.id)) return;
+      const i=chats.findIndex(x=>x.id===c.id);
+      if(i>=0) chats[i]={...chats[i],...c}; else chats.push(c);
+      const at=document.querySelector('#tabbar button.active');
+      if(!at||at.dataset.tab==='chats') renderChatsView();
+      notifChat(c);
+    })
+    .subscribe();
+}
+setupRealtimeChats();
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
