@@ -1663,6 +1663,50 @@ async function renderChatsView(){
   $('content').innerHTML = items.length?items.join('') : `<div class="empty" style="padding:60px 20px;text-align:center;color:var(--muted)">Sin chats todavía.<br>Pulsa ➕ para añadir a alguien con su código JET<br>o para crear un grupo.</div>`;
   document.querySelectorAll('.chat-item').forEach(el=>el.onclick=()=>openChat(el.dataset.id, el.dataset.peer||null));
 }
+/* ============ AÑADIDO 9: sonido y vibración ============ */
+const sndCtx=(window.AudioContext||window.webkitAudioContext)?new (window.AudioContext||window.webkitAudioContext)():null;
+function playPing(){
+  try{
+    if(!sndCtx) return;
+    if(sndCtx.state==='suspended') sndCtx.resume();
+    const beep=(freq,delay,dur,vol)=>{
+      const o=sndCtx.createOscillator(), g=sndCtx.createGain();
+      o.type='sine'; o.frequency.value=freq;
+      const t0=sndCtx.currentTime+delay;
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(vol,t0+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.connect(g); g.connect(sndCtx.destination);
+      o.start(t0); o.stop(t0+dur+0.05);
+    };
+    beep(880,0,0.35,0.25);
+    beep(1175,0.15,0.3,0.22);
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([80,40,80]);
+}
+
+/* suena cuando llega un mensaje nuevo al chat que tienes abierto */
+const _rm9=renderMessages;
+let seenIds9=new Set();
+renderMessages=function(){
+  _rm9();
+  if(msgs&&msgs.length){
+    const last=msgs[msgs.length-1];
+    if(last && last.sender!==me.id && last.chat_id===currentChatId && !seenIds9.has(last.id)){
+      seenIds9.add(last.id);
+      if(Date.now()-last.ts<15000) playPing();
+    }
+    if(seenIds9.size>800) seenIds9=new Set(msgs.map(m=>m.id));
+  }
+};
+
+/* suena cuando llega a otro chat (app en segundo plano o mirando otra conversación) */
+const _notif9=notifChat;
+notifChat=function(c){
+  _notif9(c);
+  if(currentChatId===c.id) return;
+  if((c.unread||{})[me.id]>0 && c.last_ts && Date.now()-c.last_ts<15000) playPing();
+};
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
