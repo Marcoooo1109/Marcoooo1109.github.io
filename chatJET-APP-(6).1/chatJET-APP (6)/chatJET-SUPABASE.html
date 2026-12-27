@@ -1921,6 +1921,206 @@ notifChat = async function (c) {
     };
   } catch (e) {}
 };
+/* ===== DESLIZAR MENSAJE PARA RESPONDER ===== */
+(() => {
+  const style = document.createElement('style');
+  style.textContent = `
+    #messages { overflow-x: hidden; }
+
+    #messages .msg {
+      touch-action: pan-y;
+    }
+
+    #messages .msg img {
+      -webkit-user-drag: none;
+    }
+
+    #messages .msg.swiping {
+      animation: none !important;
+      transition: none !important;
+      z-index: 20;
+    }
+
+    #messages .msg.swiping::after {
+      content: '↩️';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      line-height: 1;
+      opacity: var(--swipe-opacity, 0);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    #messages .msg.swiping.swipe-right::after {
+      left: -34px;
+    }
+
+    #messages .msg.swiping.swipe-left::after {
+      right: -34px;
+    }
+
+    body.swipe-reply-dragging {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const list = $('messages');
+
+  const state = {
+    el: null,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    dx: 0,
+    horizontal: false,
+    cancelled: false
+  };
+
+  let suppressClickUntil = 0;
+
+  function resetState() {
+    state.el = null;
+    state.pointerId = null;
+    state.startX = 0;
+    state.startY = 0;
+    state.dx = 0;
+    state.horizontal = false;
+    state.cancelled = false;
+    document.body.classList.remove('swipe-reply-dragging');
+  }
+
+  function resetBubble(el) {
+    el.classList.remove('swiping', 'swipe-right', 'swipe-left');
+    el.style.removeProperty('--swipe-opacity');
+    el.style.transition = 'transform .18s ease';
+    el.style.transform = 'translateX(0)';
+
+    clearTimeout(el._swipeResetTimer);
+    el._swipeResetTimer = setTimeout(() => {
+      el.style.transform = '';
+      el.style.transition = '';
+    }, 200);
+  }
+
+  list.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const el = target.closest('.msg');
+    if (!el || !list.contains(el)) return;
+
+    // No iniciar el gesto sobre botones o controles.
+    if (target.closest('button, a, input, textarea, select, .actions, [data-react]')) {
+      return;
+    }
+
+    if (state.el) return;
+
+    clearTimeout(el._swipeResetTimer);
+    el.style.transform = '';
+    el.style.transition = '';
+
+    state.el = el;
+    state.pointerId = e.pointerId;
+    state.startX = e.clientX;
+    state.startY = e.clientY;
+    state.dx = 0;
+    state.horizontal = false;
+    state.cancelled = false;
+  });
+
+  document.addEventListener('pointermove', e => {
+    if (!state.el || e.pointerId !== state.pointerId) return;
+
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+    state.dx = dx;
+
+    if (!state.horizontal && !state.cancelled) {
+      // Si primero fue vertical, dejamos que haga scroll normal.
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+        state.cancelled = true;
+        resetState();
+        return;
+      }
+
+      // Si primero fue horizontal, activamos el efecto.
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+        state.horizontal = true;
+        state.el.classList.add('swiping');
+        state.el.style.animation = 'none';
+        state.el.style.transition = 'none';
+        document.body.classList.add('swipe-reply-dragging');
+      } else {
+        return;
+      }
+    }
+
+    if (state.cancelled) return;
+
+    e.preventDefault();
+
+    const el = state.el;
+    const clamped = Math.max(-70, Math.min(70, dx));
+
+    el.style.transform = `translateX(${clamped}px)`;
+    el.classList.toggle('swipe-right', dx >= 0);
+    el.classList.toggle('swipe-left', dx < 0);
+    el.style.setProperty(
+      '--swipe-opacity',
+      Math.min(1, Math.abs(dx) / 45)
+    );
+  }, { passive: false });
+
+  function finishSwipe(e, cancelled) {
+    if (!state.el || e.pointerId !== state.pointerId) return;
+
+    const el = state.el;
+    const wasHorizontal = state.horizontal && !state.cancelled;
+    const shouldReply =
+      !cancelled &&
+      wasHorizontal &&
+      Math.abs(state.dx) >= 45;
+
+    if (wasHorizontal) {
+      resetBubble(el);
+      // Evita abrir foto, reproducir audio o hacer clic después del gesto.
+      suppressClickUntil = Date.now() + 400;
+    }
+
+    resetState();
+
+    if (shouldReply) {
+      accion('reply', el.id.slice(1));
+    }
+  }
+
+  document.addEventListener('pointerup', e => finishSwipe(e, false));
+  document.addEventListener('pointercancel', e => finishSwipe(e, true));
+
+  // Evita clicks accidentales después de deslizar.
+  list.addEventListener('click', e => {
+    if (Date.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // Evita que la imagen se arrastre normalmente.
+  list.addEventListener('dragstart', e => {
+    if (e.target instanceof Element && e.target.closest('.msg')) {
+      e.preventDefault();
+    }
+  });
+})();
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
