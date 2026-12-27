@@ -1708,7 +1708,7 @@ notifChat=function(c){
   if((c.unread||{})[me.id]>0 && c.last_ts && Date.now()-c.last_ts<15000) playPing();
 };
 /* ============ AÑADIDO 10: registro para notificaciones push ============ */
-const VAPID_PUBLIC='BKdlnF5jBHQEcehQuvj8ncNhRriszFXCsnmxU9Hs4-Xp38lziOZdZDPr5x9NVdGGM8uV4f0KfVUOus43IJtjYXM';
+const VAPID_PUBLIC='BDMuq45Xe4eZ5xsisSHnUSvOvPCWtJe3n0KMUFvRCJyfgsyO_vVHorugndDvyCiDLCj68_ZafYURQJG0K-xIODM';
 const _entrar10=entrar;
 entrar=async function(uid){
   await _entrar10(uid);
