@@ -4,8 +4,8 @@
 <head>
 <link rel="icon" type="image/jpg" href="Imagenes/logoo.jpg">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<title></title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>FlyerJ</title>
 <style>
 :root{
   --accent:#3b82f6; --accent-dark:#2f6fd0; --bg:#eef2f7; --panel:#fff;
@@ -178,7 +178,7 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
 <!-- ================= AUTH ================= -->
 <div id="authScreen">
   <div class="auth-card">
-    <h1><span class="logoBubble">💬</span>ChatJET</h1>
+    <h1><span class="logoBubble">💬</span>FlyerJ</h1>
     <p class="sub">Tus chats, tu estilo.</p>
     <div class="info-box">👥 Crea tu cuenta con <b>nombre de usuario y contraseña</b>. Recibirás un <b>código de usuario</b> que otras personas usarán para chatear contigo.</div>
     <div id="authMsg"></div>
@@ -192,7 +192,7 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
 <!-- ================= MAIN ================= -->
 <div id="mainScreen" class="hidden" style="flex-direction:column">
   <header id="topbar">
-    <span class="logo">ChatJET</span>
+    <span class="logo">FlyerJ</span>
     <span class="grow"></span>
     <button class="icon-btn" id="btnColor" title="Cambiar color del tema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3 12 3z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg></button>
     <button class="icon-btn" id="btnNewChat" title="Nuevo chat (añadir por código)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -712,7 +712,7 @@ function renderPerfil(){
         <div class="swatch-row">${THEMES.map((t,i)=>`<div class="swatch" data-t="${i}" style="background:${t[0]}"></div>`).join('')}</div>
       </div>
       <button class="btn" id="logoutBtn" style="width:100%;margin-top:14px;background:#e74c3c">Cerrar sesión</button>
-      <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">Versión Supabase de ChatJET</p>
+      <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">Versión Supabase de FlyerJ</p>
     </div>`;
   $('codeChip').onclick=()=>{ navigator.clipboard.writeText(me.code); toast('Código copiado 📋'); };
   $('pfSave').onclick=async()=>{
@@ -1734,8 +1734,8 @@ async function setupPush(){
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 
 /* ===== BLOQUE DE CORRECCIONES ===== */
-/* ChatJET: correcciones móviles, chats, notificaciones y cuentas locales.
-   Se inserta al final del script de chatJET-SUPABASE.html. */
+/* FlyerJ: correcciones móviles, chats, notificaciones y cuentas locales.
+   Se inserta al final del script de FlyerJ-SUPABASE.html. */
 (() => {
   'use strict';
 
@@ -2253,7 +2253,7 @@ applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !me) return;
     const p = await userById(m.sender);
     if (!me || m.sender === me.id) return;
-    const title = '💬 ' + ((p && (p.name || p.username)) || 'ChatJET');
+    const title = '💬 ' + ((p && (p.name || p.username)) || 'FlyerJ');
     const options = {
       body: fixNotificationBody(m),
       tag: 'chatjet-message-' + m.id,
@@ -2504,5 +2504,19 @@ applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 })();
 
 </script>
+<style>
+  html, body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  input,
+  textarea,
+  select,
+  #composer textarea,
+  #msgInput {
+    font-size: 16px !important;
+  }
+</style>
 </body>  
 </html>
