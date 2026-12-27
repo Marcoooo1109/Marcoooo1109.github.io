@@ -1707,6 +1707,30 @@ notifChat=function(c){
   if(currentChatId===c.id) return;
   if((c.unread||{})[me.id]>0 && c.last_ts && Date.now()-c.last_ts<15000) playPing();
 };
+/* ============ AÑADIDO 10: registro para notificaciones push ============ */
+const VAPID_PUBLIC='BKdlnF5jBHQEcehQuvj8ncNhRriszFXCsnmxU9Hs4-Xp38lziOZdZDPr5x9NVdGGM8uV4f0KfVUOus43IJtjYXM';
+const _entrar10=entrar;
+entrar=async function(uid){
+  await _entrar10(uid);
+  setupPush();
+};
+async function setupPush(){
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)) return;
+    const reg=await navigator.serviceWorker.register('/sw.js');
+    if(Notification.permission!=='granted'){
+      const p=await Notification.requestPermission();
+      if(p!=='granted') return;
+    }
+    await navigator.serviceWorker.ready;
+    const bytes=Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+    const j=JSON.parse(JSON.stringify(sub));
+    await sb.from('push_subs').upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
+    console.log('PUSH REGISTRADO ✅');
+  }catch(e){ console.log('push no disponible:',e.message||e); }
+}
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
