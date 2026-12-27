@@ -1,0 +1,52 @@
+CHATJET versión SUPABASE — cómo instalarla
+===========================================
+
+Esta es una COPIA de ChatJET que usa Supabase en vez de Firebase.
+La versión Firebase (chatJET-APP.html) sigue funcionando igual;
+esta es independiente: SUS PROPIAS cuentas y chats, la base de
+datos gratis de Supabase (500 MB, sin límite diario de lecturas).
+
+QUE INCLUYE
+-----------
+Login/registro con usuario+contraseña, código JET, chats 1 a 1,
+mensajes en tiempo real, ticks (✓ / ✓✓ / ✓✓ rojas), fotos normales
+y de un solo uso ("1 Foto" → "Abierto"), responder, reacciones,
+guardar, copiar, eliminar, perfil (nombre, bio, cumpleaños, foto),
+temas de color y notificaciones del navegador.
+
+NO incluye (todavía): estados 24 h, panel admin ni cambiar
+usuario/contraseña desde la app.
+
+INSTALACION (10 minutos)
+-------------------------
+1. Crea una cuenta gratis en supabase.com y un proyecto nuevo
+   (ej. "chatjet"). El plan Free vale.
+
+2. SQL: en el panel de Supabase abre "SQL Editor" -> "New query",
+   pega TODO el contenido de SUPABASE-INSTALL.sql -> Run.
+   (Crea las tablas, la seguridad y el tiempo real.)
+
+3. AUTH: Authentication -> Providers -> Email: activarlo y
+   APAGAR "Confirm email" (para no tener que verificar correos;
+   la app usa correos internos del tipo usuario@chatjet.app).
+   En Authentication -> URL Configuration, la Site URL da igual.
+
+4. Conecta el archivo: abre chatJET-SUPABASE.html con un editor
+   de texto (clic derecho -> Abrir con -> Bloc de notas) y arriba
+   del todo, en el bloque CONFIG, sustituye:
+     PON_AQUI_LA_URL_DE_SUPABASE  -> Project Settings -> API -> "Project URL"
+     PON_AQUI_LA_ANON_KEY         -> Project Settings -> API -> "anon public"
+   Guarda el archivo.
+
+5. Abre chatJET-SUPABASE.html, crea tu cuenta (usuario+contraseña
+   de 6+ letras) y a chatear. Para probar con alguien: dos
+   cuentas distintas y agregaros con los códigos JET.
+
+LIMITES DE SUPABASE (plan Free)
+-------------------------------
+- 500 MB de base de datos (fotos incluidas) SIN límite diario de
+  lecturas/escrituras: no hay cuota que se agote como en Firebase.
+- Los proyectos gratis se pausan tras ~1 semana de inactividad
+  total (basta con que alguien entre de vez en cuando para que
+  no pase, o pulsa "Restore" en el panel si se pausa).
+- Tiempo real: hasta ~200 conexiones simultáneas.

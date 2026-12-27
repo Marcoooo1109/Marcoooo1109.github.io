@@ -1299,11 +1299,23 @@ function setupRealtimeChats(){
     .on('postgres_changes',{event:'*',schema:'public',table:'chats'},p=>{
       const c=p.new; if(!c||!me) return;
       if(!(c.users||[]).includes(me.id)) return;
+
+      const previous=chats.find(x=>x.id===c.id);
+      const oldTs=previous?(previous.last_ts||0):0;
+      const oldUnread=previous?((previous.unread||{})[me.id]||0):0;
+      const newUnread=(c.unread||{})[me.id]||0;
+
+      const isNewMessage=!!c.last_ts && Date.now()-c.last_ts<15000 &&
+        (c.last_ts>oldTs || newUnread>oldUnread);
+
       const i=chats.findIndex(x=>x.id===c.id);
       if(i>=0) chats[i]={...chats[i],...c}; else chats.push(c);
+
       const at=document.querySelector('#tabbar button.active');
       if(!at||at.dataset.tab==='chats') renderChatsView();
-      notifChat(c);
+
+      // Solo avisar por un mensaje reciente, no por "escribiendo..." ni lecturas.
+      if(isNewMessage && newUnread>0 && currentChatId!==c.id) notifChat(c);
     })
     .subscribe();
 }
