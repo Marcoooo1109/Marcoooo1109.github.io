@@ -1743,6 +1743,184 @@ async function setupPush(){
     console.log('PUSH REGISTRADO ✅');
   }catch(e){ console.log('push no disponible:',e.message||e); }
 }
+/* ===== NOMBRES PRIVADOS DE CONTACTOS ===== */
+
+const privateNickCache = new Map();
+
+async function getPrivateNick(uid) {
+  if (!me || !uid || uid === me.id) return '';
+
+  const key = me.id + '|' + uid;
+  if (privateNickCache.has(key)) return privateNickCache.get(key);
+
+  const { data, error } = await sb.from('contact_nicknames')
+    .select('nickname')
+    .eq('owner', me.id)
+    .eq('contact', uid)
+    .maybeSingle();
+
+  if (error) return '';
+
+  const nick = ((data && data.nickname) || '').trim();
+  privateNickCache.set(key, nick);
+  return nick;
+}
+
+async function privateContactName(uid) {
+  const u = await userById(uid);
+  if (!u) return 'Usuario';
+
+  const nick = await getPrivateNick(uid);
+
+  // Si no tiene apodo, muestra su nombre de usuario.
+  return nick || u.username || u.name || 'Usuario';
+}
+
+async function editPrivateContactName(uid) {
+  if (!me || !uid) return;
+
+  const u = await userById(uid);
+  if (!u) return;
+
+  const oldNick = await getPrivateNick(uid);
+
+  const value = prompt(
+    'Nombre visible solo para ti.\n' +
+    'Déjalo vacío para mostrar @' + (u.username || 'usuario') + ':',
+    oldNick
+  );
+
+  if (value === null) return;
+
+  const nickname = value.trim();
+
+  const { error } = await sb.from('contact_nicknames').upsert(
+    {
+      owner: me.id,
+      contact: uid,
+      nickname: nickname
+    },
+    { onConflict: 'owner,contact' }
+  );
+
+  if (error) {
+    toast('Error: ' + error.message);
+    return;
+  }
+
+  privateNickCache.set(me.id + '|' + uid, nickname);
+
+  toast(
+    nickname
+      ? 'Nombre privado guardado'
+      : 'Se mostrará @' + (u.username || 'usuario')
+  );
+
+  if (currentPeer === uid) {
+    $('chatName').textContent = await privateContactName(uid);
+  }
+
+  renderChatsView();
+}
+
+// Botón para editar el nombre desde el chat.
+const privateEditBtn = document.createElement('button');
+privateEditBtn.className = 'icon-btn';
+privateEditBtn.textContent = '✏️';
+privateEditBtn.title = 'Cambiar nombre solo para mí';
+privateEditBtn.style.display = 'none';
+privateEditBtn.onclick = () => editPrivateContactName(currentPeer);
+$('chatHeader').appendChild(privateEditBtn);
+
+// Cambia el nombre en la lista de chats sin reescribir toda la función original.
+const _renderChatsPrivateNames = renderChatsView;
+
+renderChatsView = async function () {
+  await _renderChatsPrivateNames();
+
+  for (const row of document.querySelectorAll('.chat-item[data-peer]')) {
+    const uid = row.dataset.peer;
+    if (!uid) continue;
+
+    const label = row.querySelector('.name');
+    if (label) {
+      label.textContent = await privateContactName(uid);
+    }
+  }
+};
+
+// Cambia el nombre en la cabecera del chat.
+const _openChatPrivateNames = openChat;
+
+openChat = async function (id, peer) {
+  await _openChatPrivateNames(id, peer);
+
+  const isGroup = currentChatDoc && currentChatDoc.is_group;
+
+  const uid = peer || (
+    me && currentChatDoc &&
+    (currentChatDoc.users || []).find(x => x !== me.id)
+  );
+
+  privateEditBtn.style.display = !isGroup && uid ? '' : 'none';
+
+  if (!isGroup && uid) {
+    $('chatName').textContent = await privateContactName(uid);
+  }
+};
+
+// Las notificaciones también usan el nombre privado.
+notifChat = async function (c) {
+  if (!me || !c || currentChatId === c.id) return;
+
+  if (
+    (c.unread || {})[me.id] > 0 &&
+    c.last_ts &&
+    Date.now() - c.last_ts < 15000
+  ) {
+    playPing();
+  }
+
+  if (
+    !c.last_txt ||
+    typeof Notification === 'undefined' ||
+    Notification.permission !== 'granted'
+  ) return;
+
+  if (c.is_group) {
+    try {
+      const n = new Notification(
+        '👥 ' + (c.name || 'Grupo'),
+        { body: c.last_txt, tag: 'chatjet-' + c.id }
+      );
+
+      n.onclick = () => {
+        window.focus();
+        openChat(c.id, null);
+        n.close();
+      };
+    } catch (e) {}
+    return;
+  }
+
+  const peerUid = (c.users || []).find(x => x !== me.id);
+  if (!peerUid) return;
+
+  const name = await privateContactName(peerUid);
+
+  try {
+    const n = new Notification('💬 ' + name, {
+      body: c.last_txt,
+      tag: 'chatjet-' + c.id
+    });
+
+    n.onclick = () => {
+      window.focus();
+      openChat(c.id, peerUid);
+      n.close();
+    };
+  } catch (e) {}
+};
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
