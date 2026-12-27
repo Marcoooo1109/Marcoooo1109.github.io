@@ -2,9 +2,10 @@
 <!doctype html>
 <html lang="es">
 <head>
+<link rel="icon" type="image/jpg" href="Imagenes/logoo.jpg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChatJET (Supabase)</title>
+<title></title>
 <style>
 :root{
   --accent:#3b82f6; --accent-dark:#2f6fd0; --bg:#eef2f7; --panel:#fff;
@@ -1403,6 +1404,265 @@ openChat=async function(chatId, peer){
   $('messages').scrollTop=$('messages').scrollHeight;
   $('msgInput').focus();
 };
+/* ============ AÑADIDO 7: tuneado completo (oscuro, estética, grupos) ============ */
+
+/* ---------- ESTILOS: modo oscuro + burbujas + fuente ---------- */
+const st7=document.createElement('style');
+st7.textContent=`
+body{font-family:'Nunito','Segoe UI',system-ui,sans-serif}
+/* burbujas estilizadas */
+.msg{border-radius:14px;padding:8px 12px 4px;box-shadow:0 2px 8px rgba(0,0,0,.13);transition:transform .15s}
+.msg.out{border-top-right-radius:5px}
+.msg.in{border-top-left-radius:5px}
+.msg{animation:popMsg .2s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes popMsg{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+.msg:hover{transform:translateY(-1px)}
+/* modo oscuro */
+body.dark{--bg:#0b141a;--panel:#111b21;--text:#e9edef;--muted:#8696a0;--bubble-in:#202c33;--header:#1f2c33}
+body.dark .msg.out{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 45%,#202c33),#202c33)}
+body.dark .msg.in{background:#202c33}
+body.dark .auth-card{background:#202c33}
+body.dark .auth-card h1,body.dark .auth-card p.sub{color:#e9edef}
+body.dark .auth-card input{background:#111b21;color:#e9edef;border-color:#2a3942}
+body.dark .info-box{background:#1d282f;color:#8696a0}
+body.dark #composer,body.dark #replyBar{background:#1d282f}
+body.dark #composer textarea{background:#2a3942;color:#e9edef}
+body.dark #composer button.ghost{background:none;color:#e9edef}
+body.dark #tabbar{background:#111b21;border-color:#202c33}
+body.dark #tabbar button{color:#8696a0}
+body.dark .chat-item,body.dark .status-item{border-bottom-color:#202c33}
+body.dark .chat-item:hover,body.dark .status-item:hover{background:#202c33}
+body.dark .modal-box{background:#202c33;color:#e9edef}
+body.dark .modal-box h3{color:#e9edef}
+body.dark .modal-box input,body.dark .modal-box textarea,body.dark .modal-box select{background:#111b21;color:#e9edef;border-color:#2a3942}
+body.dark .menu button:hover{background:#2a3942}
+body.dark .msg .actions{background:#2a3942;border-color:#2a3942}
+body.dark .msg .actions button{color:#e9edef}
+body.dark .msg .actions button:hover{background:#111b21}
+body.dark .msg .react{background:#2a3942;border-color:#2a3942}
+body.dark .msg .qbox{background:rgba(255,255,255,.08)}
+body.dark .msg .oncebox{background:rgba(255,255,255,.08)}
+body.dark .ring.seen{border-color:#2a3942}
+body.dark .swatch{border-color:#111b21}
+body.dark header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 88%,#fff),var(--header))}
+`;
+document.head.appendChild(st7);
+const fontLink=document.createElement('link');
+fontLink.rel='stylesheet';
+fontLink.href='https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap';
+document.head.appendChild(fontLink);
+
+/* ---------- botón luna en la cabecera ---------- */
+const darkBtn=document.createElement('button');
+darkBtn.className='icon-btn'; darkBtn.title='Modo oscuro'; darkBtn.textContent='🌙';
+$('topbar').insertBefore(darkBtn,gearBtn);
+function setDark(on){ document.body.classList.toggle('dark',on); localStorage.setItem('chatjet_dark',on?'1':'0'); darkBtn.textContent=on?'☀️':'🌙'; }
+darkBtn.onclick=()=>setDark(!document.body.classList.contains('dark'));
+setDark(localStorage.getItem('chatjet_dark')==='1');
+
+/* ---------- fondo del chat con dibujitos ---------- */
+(function wallpaper(){
+  const c=document.createElement('canvas'); c.width=c.height=280;
+  const g=c.getContext('2d'); g.font='26px serif'; g.globalAlpha=.08;
+  const em=['💬','🚀','🎧','🍕','⭐','🎮','📷','🍋','⚽','✈️','🎤'];
+  const pos=[[10,40],[95,25],[175,65],[35,115],[135,140],[225,150],[15,205],[110,225],[195,235],[60,265],[200,15]];
+  em.forEach((e,i)=>{ const p=pos[i%pos.length]; g.fillText(e,p[0],p[1]); });
+  $('messages').style.backgroundImage='url('+c.toDataURL()+')';
+})();
+/* si quieres otros dibujitos, cambia la lista em de arriba */
+
+/* ---------- avatares con color fijo por persona ---------- */
+const AVCOLS=['#2f6ed3','#0a7d5c','#7c3aed','#c0392b','#d35400','#16607d','#b8308f','#475569'];
+function avHash(s){ let h=0; for(const ch of String(s)) h=(h*31+ch.charCodeAt(0))>>>0; return AVCOLS[h%AVCOLS.length]; }
+avatarHTML=function(photo,name,uid){
+  if(photo) return `<div class="avatar"><img src="${photo}"></div>`;
+  const n=(name||'?').trim()[0]||'?';
+  return `<div class="avatar" style="background:${avHash(uid||name||'x')};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">${esc(n.toUpperCase())}</div>`;
+};
+
+/* ---------- engranaje del grupo: nombre, foto, miembros ---------- */
+const grpSetBtn=document.createElement('button');
+grpSetBtn.className='icon-btn'; grpSetBtn.title='Ajustes del grupo'; grpSetBtn.textContent='⚙️';
+$('chatHeader').insertBefore(grpSetBtn,$('chatViewProfile'));
+grpSetBtn.style.display='none';
+grpSetBtn.onclick=()=>abrirAjustesGrupo();
+
+async function abrirAjustesGrupo(){
+  const {data:fresh}=await sb.from('chats').select('*').eq('id',currentChatDoc.id).maybeSingle();
+  if(!fresh){ toast('No se pudo abrir'); return; }
+  currentChatDoc=fresh;
+  const members=fresh.users||[];
+  let rows='';
+  for(const uid of members){
+    const u=await userById(uid); if(!u) continue;
+    rows+=`<tr><td>${esc(u.name||u.username)}${uid===me.id?' (tú)':''}</td><td>${uid===me.id?'':`<button data-rm="${uid}" style="border:none;background:none;color:#e74c3c;font-size:12px">quitar</button>`}</td></tr>`;
+  }
+  const cand=new Set();
+  chats.forEach(ch=>{ if(!ch.is_group) (ch.users||[]).forEach(u=>{ if(u!==me.id && !members.includes(u)) cand.add(u); }); });
+  let opts='';
+  for(const uid of cand){ const u=await userById(uid); if(!u) continue;
+    opts+=`<label style="display:flex;gap:8px;padding:4px 0;font-size:14px"><input type="checkbox" value="${uid}"> ${esc(u.name||u.username)}</label>`; }
+  const w=openModal(`<h3>👥 ${esc(fresh.name||'Grupo')}</h3>
+    <label style="font-size:13px;color:var(--muted)">Nombre del grupo</label>
+    <input id="gsName" value="${esc(fresh.name||'')}" style="width:100%;padding:10px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit;font-size:15px;margin:4px 0 10px">
+    <label style="font-size:13px;color:var(--muted)">Foto del grupo</label>
+    <div style="display:flex;align-items:center;gap:12px;margin:4px 0 12px">
+      ${avatarHTML(fresh.photo,fresh.name||'G',fresh.id)}
+      <input type="file" id="gsPhoto" accept="image/*" style="flex:1">
+    </div>
+    <b>Miembros (${members.length})</b>
+    <table style="width:100%;font-size:14px;margin:6px 0 10px">${rows}</table>
+    ${opts?`<b>Añadir gente</b><div style="max-height:130px;overflow:auto">${opts}</div>`:''}
+    <button class="btn" id="gsSave" style="width:100%;margin-top:12px">Guardar cambios</button>`);
+  w.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
+    const users=(currentChatDoc.users||[]).filter(x=>x!==b.dataset.rm);
+    await sb.from('chats').update({users}).eq('id',currentChatDoc.id);
+    currentChatDoc={...currentChatDoc,users};
+    toast('Miembro quitado'); w.remove(); abrirAjustesGrupo();
+  });
+  w.querySelector('#gsSave').onclick=async()=>{
+    const name=w.querySelector('#gsName').value.trim();
+    if(!name){ toast('El grupo necesita un nombre'); return; }
+    const f=w.querySelector('#gsPhoto').files[0];
+    let photo=currentChatDoc.photo||null;
+    if(f) photo=await compress(f,400,.8);
+    const add=[...w.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value);
+    const users=[...new Set([...(currentChatDoc.users||[]),...add])];
+    await sb.from('chats').update({name,photo,users}).eq('id',currentChatDoc.id);
+    currentChatDoc={...currentChatDoc,name,photo,users};
+    const i=chats.findIndex(x=>x.id===currentChatDoc.id);
+    if(i>=0) chats[i]={...chats[i],name,photo,users};
+    $('chatName').textContent='👥 '+name;
+    $('chatAvatar').outerHTML=avatarHTML(photo,name,currentChatDoc.id).replace('class="avatar"','class="avatar" id="chatAvatar"');
+    const others=users.filter(u=>u!==me.id);
+    const names=(await Promise.all(others.map(userById))).filter(Boolean).map(u=>u.name||u.username);
+    $('chatStatus').textContent=users.length+' participantes: '+names.join(', ');
+    w.remove(); toast('Grupo actualizado ✅');
+    renderChatsView();
+  };
+}
+
+/* ---------- abrir chat: mostrar el engranaje/foto en grupos ---------- */
+const _openChat7=openChat;
+openChat=async function(id,peer){
+  await _openChat7(id,peer);
+  const c=currentChatDoc||{};
+  grpSetBtn.style.display=c.is_group?'':'none';
+  if(c.is_group){
+    $('chatAvatar').outerHTML=avatarHTML(c.photo,c.name||'G',c.id).replace('class="avatar"','class="avatar" id="chatAvatar"');
+    $('chatName').textContent='👥 '+(c.name||'Grupo');
+  }
+};
+
+/* ---------- lista de chats: avatares/fotos de grupo ---------- */
+async function renderChatsView(){
+  const items=[];
+  for(const ch of chats){
+    let title, av, uid='';
+    if(ch.is_group){
+      title='👥 '+esc(ch.name||'Grupo');
+      av=avatarHTML(ch.photo,ch.name||'G',ch.id);
+    }else{
+      uid=ch.users.find(x=>x!==me.id)||'';
+      const p=await userById(uid);
+      title=esc((p&&(p.name||p.username))||'Usuario');
+      av=avatarHTML(p&&p.photo,(p&&p.name)||'U',uid);
+    }
+    const unread=(ch.unread||{})[me.id]||0;
+    items.push(`<div class="chat-item" data-id="${ch.id}" data-peer="${uid}">
+      ${av}
+      <div class="meta">
+        <div class="row1"><span class="name">${title}</span><span class="time">${ch.last_ts?fmtTime(ch.last_ts):''}</span></div>
+        <div class="row1"><span class="prev" style="color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.last_txt||'(sin mensajes)')}</span>${unread?`<span class="badge">${unread}</span>`:''}</div>
+      </div></div>`);
+  }
+  $('content').innerHTML = items.length?items.join('') : `<div class="empty" style="padding:60px 20px;text-align:center;color:var(--muted)">Sin chats todavía.<br>Pulsa ➕ para añadir a alguien con su código JET<br>o para crear un grupo.</div>`;
+  document.querySelectorAll('.chat-item').forEach(el=>el.onclick=()=>openChat(el.dataset.id, el.dataset.peer||null));
+}
+/* ============ AÑADIDO 8: "escribiendo..." 💬 ============ */
+const TYPING_TTL=6000;
+function isTyping(c, uid){
+  const t=(c.typing||{})[uid]||0;
+  return t && (Date.now()-t)<TYPING_TTL;
+}
+
+/* avisar de que escribo (con freno: máx. cada 2,5 s, no por cada letra) */
+let lastTypingSent=0, typingTimer=null;
+$('msgInput').addEventListener('input',()=>{
+  if(!currentChatId||!currentChatDoc) return;
+  clearTimeout(typingTimer);
+  typingTimer=setTimeout(()=>clearMyTyping(),TYPING_TTL);
+  if(Date.now()-lastTypingSent<2500) return;
+  lastTypingSent=Date.now();
+  sb.from('chats').update({typing:{...(currentChatDoc.typing||{}),[me.id]:Date.now()}}).eq('id',currentChatId).then(()=>{});
+});
+async function clearMyTyping(){
+  if(!currentChatDoc||!currentChatId) return;
+  const t={...(currentChatDoc.typing||{})}; delete t[me.id];
+  await sb.from('chats').update({typing:t}).eq('id',currentChatId);
+  currentChatDoc.typing=t;
+}
+const _sendMessage8=sendMessage;
+sendMessage=async function(text,img,once,audioObj){
+  await clearMyTyping();
+  await _sendMessage8(text,img,once,audioObj);
+};
+const _chatBack8=$('chatBack').onclick;
+$('chatBack').onclick=async function(){ await clearMyTyping(); _chatBack8(); };
+
+/* barrita dentro del chat abierto: "X está escribiendo..." */
+const typingBar=document.createElement('div');
+typingBar.style.cssText='padding:5px 14px;font-size:13px;color:var(--muted);background:var(--panel);display:flex;align-items:center;gap:6px;border-bottom:1px solid #eef2f7';
+typingBar.classList.add('hidden');
+$('chatView').insertBefore(typingBar,$('messages'));
+setInterval(()=>{
+  try{
+    if(!me||!currentChatId){ typingBar.classList.add('hidden'); return; }
+    const c=chats.find(x=>x.id===currentChatId);
+    const who=c&&(c.users||[]).find(u=>u!==me.id&&isTyping(c,u));
+    if(who){
+      const u=userCache.get(who);
+      typingBar.innerHTML=`<span>${esc((u&&(u.name||u.username))||'Alguien')} está escribiendo</span><span class="typing-dots"><i></i><i></i><i></i></span>`;
+      typingBar.classList.remove('hidden');
+    } else typingBar.classList.add('hidden');
+  }catch(e){}
+},1500);
+
+/* lista de chats: "escribiendo..." en la vista previa */
+let anyTypingRendered=false;
+setInterval(()=>{
+  if(!me||activeTab!=='chats') return;
+  const now=chats.some(c=>(c.users||[]).some(u=>u!==me.id&&isTyping(c,u)));
+  if(now||anyTypingRendered){ anyTypingRendered=now; renderChatsView(); }
+},2000);
+async function renderChatsView(){
+  const items=[];
+  for(const ch of chats){
+    let title, av, uid='';
+    if(ch.is_group){
+      title='👥 '+esc(ch.name||'Grupo');
+      av=avatarHTML(ch.photo,ch.name||'G',ch.id);
+    }else{
+      uid=ch.users.find(x=>x!==me.id)||'';
+      const p=await userById(uid);
+      title=esc((p&&(p.name||p.username))||'Usuario');
+      av=avatarHTML(p&&p.photo,(p&&p.name)||'U',uid);
+    }
+    const unread=(ch.unread||{})[me.id]||0;
+    const typer=(ch.users||[]).find(u=>u!==me.id&&isTyping(ch,u));
+    const prev = typer
+      ? `<span style="color:var(--accent);font-style:italic">escribiendo<span class="typing-dots"><i></i><i></i><i></i></span></span>`
+      : esc(ch.last_txt||'(sin mensajes)');
+    items.push(`<div class="chat-item" data-id="${ch.id}" data-peer="${uid}">
+      ${av}
+      <div class="meta">
+        <div class="row1"><span class="name">${title}</span><span class="time">${ch.last_ts?fmtTime(ch.last_ts):''}</span></div>
+        <div class="row1"><span class="prev" style="color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prev}</span>${unread?`<span class="badge">${unread}</span>`:''}</div>
+      </div></div>`);
+  }
+  $('content').innerHTML = items.length?items.join('') : `<div class="empty" style="padding:60px 20px;text-align:center;color:var(--muted)">Sin chats todavía.<br>Pulsa ➕ para añadir a alguien con su código JET<br>o para crear un grupo.</div>`;
+  document.querySelectorAll('.chat-item').forEach(el=>el.onclick=()=>openChat(el.dataset.id, el.dataset.peer||null));
+}
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
 </body>  
