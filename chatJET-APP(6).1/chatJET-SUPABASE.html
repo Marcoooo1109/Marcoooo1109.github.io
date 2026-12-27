@@ -4,7 +4,7 @@
 <head>
 <link rel="icon" type="image/jpg" href="Imagenes/logoo.jpg">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title></title>
 <style>
 :root{
@@ -385,7 +385,7 @@ async function entrar(uid){
   $('authPass').value='';
   switchTab('chats');
   pollChats(); pollTimer=setInterval(pollChats,30000);
-  if(typeof Notification!=='undefined' && Notification.permission==='default') Notification.requestPermission();
+  // El permiso se solicita explícitamente desde Ajustes → Notificaciones.
 }
 
 /* ================= PESTAÑAS ================= */
@@ -952,7 +952,7 @@ async function abrirAjustes(){
     <div style="display:flex;gap:6px"><input id="setCode" placeholder="JET-XXXXXX" style="flex:1;padding:8px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit;text-transform:uppercase"><button class="btn" id="setAdd" style="width:auto;padding:8px 14px;margin:0">Añadir</button></div>`);
   w.querySelector('#setPriv').onchange=async e=>{ me.privacy_photo=e.target.value; await sb.from('users').update({privacy_photo:e.target.value}).eq('id',me.id); userCache.set(me.id,me); toast('Privacidad guardada'); };
   w.querySelector('#setLast').onchange=async e=>{ me.privacy_lastseen=e.target.value; await sb.from('users').update({privacy_lastseen:e.target.value}).eq('id',me.id); };
-  w.querySelector('#setNotif').onclick=()=>{ if(typeof Notification!=='undefined') Notification.requestPermission().then(p=>toast(p==='granted'?'Notificaciones activadas 🔔':'Permiso denegado')); };
+  w.querySelector('#setNotif').onclick=()=>{ if(typeof Notification!=='undefined') Notification.requestPermission().then(p=>{ toast(p==='granted'?'Notificaciones activadas 🔔':'Permiso denegado'); if(p==='granted') setupPush(); }); };
   w.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{ await sb.from('contacts').delete().eq('id',b.dataset.cdel); w.remove(); abrirAjustes(); });
   w.querySelector('#setAdd').onclick=async()=>{
     const code=w.querySelector('#setCode').value.trim().toUpperCase();
@@ -1732,6 +1732,777 @@ async function setupPush(){
   }catch(e){ console.log('push no disponible:',e.message||e); }
 }
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
+
+/* ===== BLOQUE DE CORRECCIONES ===== */
+/* ChatJET: correcciones móviles, chats, notificaciones y cuentas locales.
+   Se inserta al final del script de chatJET-SUPABASE.html. */
+(() => {
+  'use strict';
+
+  /* ---------- Móvil: sin zoom automático y teclado estable ---------- */
+  const fixViewport = document.querySelector('meta[name="viewport"]');
+  if (fixViewport) fixViewport.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content';
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = `
+    html,body{overscroll-behavior:none}
+    #chatView{height:var(--chatjet-viewport,100dvh);max-height:var(--chatjet-viewport,100dvh)}
+    #chatHeader{position:relative;z-index:70;flex:0 0 auto;min-height:54px}
+    #chatBack{position:relative;z-index:72;flex:0 0 38px}
+    #messages{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    #composer{position:relative;z-index:70;flex:0 0 auto}
+    #composer textarea,input,textarea,select{font-size:16px}
+    #msgInput{caret-color:var(--accent)}
+    .msg.pending .actions{display:none!important}
+    .fix-loading,.fix-empty-media{font-size:12px;color:var(--muted);font-style:italic;padding:4px 0}
+    .account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+    .account-tile{min-width:0;padding:12px 6px;border:2px solid transparent;border-radius:14px;background:#f0f4f7;color:var(--text);font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px}
+    .account-tile.current{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,#fff)}
+    .account-tile .account-avatar{width:48px;height:48px;border-radius:14px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+    .account-tile .account-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}
+    .account-tile .account-sub{font-size:10px;color:var(--muted);font-weight:400}
+    @media(max-width:360px){.account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;
+  document.head.appendChild(fixStyle);
+  const fixSyncViewport = () => {
+    const viewport = window.visualViewport;
+    document.documentElement.style.setProperty('--chatjet-viewport', (viewport ? viewport.height : window.innerHeight) + 'px');
+  };
+  fixSyncViewport();
+  window.addEventListener('resize', fixSyncViewport);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fixSyncViewport);
+
+  /* ---------- Alias de contacto: sólo para este usuario y dispositivo ---------- */
+  const fixAliasPrefix = 'chatjet_alias_';
+  function fixAliasKey(uid) {
+    return fixAliasPrefix + (me && me.id ? me.id : 'anon') + '_' + uid;
+  }
+  function fixGetAlias(uid) {
+    try { return localStorage.getItem(fixAliasKey(uid)) || ''; } catch (e) { return ''; }
+  }
+  function fixSetAlias(uid, value) {
+    try {
+      if (value) localStorage.setItem(fixAliasKey(uid), value);
+      else localStorage.removeItem(fixAliasKey(uid));
+    } catch (e) { toast('No se pudo guardar el alias en este dispositivo'); }
+  }
+  function fixOriginalName(u) {
+    return (u && (u._chatjetOriginalName || u.name || u.username)) || '';
+  }
+  function fixApplyAlias(u, uid) {
+    if (!u) return u;
+    const original = fixOriginalName(u);
+    const out = { ...u, _chatjetOriginalName: original };
+    if (me && me.id !== uid) {
+      const alias = fixGetAlias(uid);
+      if (alias) out.name = alias;
+    }
+    userCache.set(uid, out);
+    return out;
+  }
+  const fixUserByIdBase = userById;
+  userById = async function (uid) {
+    if (!uid) return null;
+    const u = await fixUserByIdBase(uid);
+    return fixApplyAlias(u, uid);
+  };
+  senderNameOf = function (uid) {
+    const u = userCache.get(uid);
+    if (!u) return 'Usuario';
+    if (me && uid !== me.id) {
+      const alias = fixGetAlias(uid);
+      if (alias) return alias;
+    }
+    return fixOriginalName(u) || u.username || 'Usuario';
+  };
+
+  $('chatViewProfile').onclick = async function () {
+    if (!currentPeer) return;
+    const uid = currentPeer;
+    const u = await userById(uid);
+    if (!u) return;
+    const original = fixOriginalName(u) || u.username || 'Usuario';
+    const w = openModal(`<h3>👤 ${esc(original)}</h3>
+      <p style="color:var(--muted);font-size:13px">@${esc(u.username || '')}</p>
+      <label for="fixLocalAlias" style="display:block;margin-top:12px;font-size:13px;color:var(--muted)">Nombre para mí</label>
+      <input id="fixLocalAlias" value="${esc(fixGetAlias(uid))}" placeholder="${esc(original)}" style="width:100%;padding:10px;border:1px solid #ccd6df;border-radius:8px;font-family:inherit;font-size:16px">
+      <p style="color:var(--muted);font-size:12px;margin:8px 0">Solo lo verás tú en este dispositivo; no cambia el perfil de la otra persona.</p>
+      <button class="btn" id="fixSaveAlias" style="width:100%">Guardar nombre para mí</button>`);
+    w.querySelector('#fixSaveAlias').onclick = () => {
+      const value = w.querySelector('#fixLocalAlias').value.trim();
+      fixSetAlias(uid, value);
+      const cached = userCache.get(uid) || u;
+      userCache.set(uid, { ...cached, name: value || original, _chatjetOriginalName: original });
+      w.remove();
+      if (currentChatId) $('chatName').textContent = value || original;
+      renderMessages();
+      renderChatsView();
+      toast(value ? 'Nombre guardado sólo para ti ✅' : 'Alias quitado');
+    };
+  };
+
+  /* ---------- Mensajes: no perder fotos/audios al llegar actualizaciones ---------- */
+  const fixReloading = new Set();
+  const fixEmptyKnown = new Set();
+  function fixNormalizeMessage(m) {
+    if (!m || typeof m !== 'object') return m;
+    const out = { ...m };
+    if (out.deleted) {
+      out.text = '';
+      out.img = null;
+      out.audio = null;
+    } else if (out.once && out.once_viewed) {
+      out.img = null;
+    }
+    return out;
+  }
+  function fixMergeMessage(existing, incoming) {
+    if (!existing) return fixNormalizeMessage(incoming);
+    if (!incoming) return existing;
+    const merged = { ...existing, ...incoming };
+    // Un UPDATE de read_by puede llegar con campos nulos o parciales. No debe
+    // borrar el contenido multimedia que ya estaba renderizado.
+    if (existing.img && !incoming.img && !incoming.deleted && !(incoming.once && incoming.once_viewed)) merged.img = existing.img;
+    if (existing.audio && !incoming.audio && !incoming.deleted) merged.audio = existing.audio;
+    if (existing.audio_dur && !incoming.audio_dur) merged.audio_dur = existing.audio_dur;
+    if (existing.text && !incoming.text && !incoming.deleted && !incoming.img && !incoming.audio && !incoming.once_viewed) merged.text = existing.text;
+    return fixNormalizeMessage(merged);
+  }
+  function fixUpsertMessage(m, eventType) {
+    if (!m || m.id === undefined || m.id === null) return;
+    const id = String(m.id);
+    fixEmptyKnown.delete(id);
+    const index = msgs.findIndex(x => String(x.id) === id);
+    if (index < 0) {
+      if (eventType && eventType !== 'INSERT') { fixReloadMessage(id); return; }
+      msgs.push(fixNormalizeMessage(m));
+    } else {
+      msgs[index] = fixMergeMessage(msgs[index], m);
+    }
+    msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  }
+  async function fixReloadMessage(id) {
+    id = String(id);
+    if (fixReloading.has(id) || !sb) return;
+    fixReloading.add(id);
+    let shouldRender = false;
+    try {
+      const { data, error } = await sb.from('messages').select('*').eq('id', id).maybeSingle();
+      if (error) return;
+      if (data) {
+        const index = msgs.findIndex(x => String(x.id) === String(data.id));
+        if (index >= 0) msgs[index] = fixMergeMessage(msgs[index], data);
+        else msgs.push(fixNormalizeMessage(data));
+        fixEmptyKnown.delete(id);
+      } else {
+        fixEmptyKnown.add(id);
+      }
+      shouldRender = true;
+    } catch (e) {
+      fixEmptyKnown.add(id);
+      shouldRender = true;
+    } finally {
+      fixReloading.delete(id);
+      if (shouldRender) renderMessages();
+    }
+  }
+  function fixHandleRealtimeMessage(m, eventType, chatId) {
+    if (!me || !m) return;
+    if (m.chat_id && chatId && m.chat_id !== chatId) return;
+    if (eventType === 'DELETE') {
+      msgs = msgs.filter(x => String(x.id) !== String(m.id));
+      renderMessages();
+      return;
+    }
+    fixUpsertMessage(m, eventType);
+    renderMessages();
+    if (m.sender !== me.id) fixScheduleRead(chatId || m.chat_id);
+  }
+
+  const fixRenderMessagesBase = renderMessages;
+  renderMessages = function () {
+    if (!me) { $('messages').innerHTML = ''; return; }
+    msgs = msgs.map(fixNormalizeMessage);
+    fixRenderMessagesBase();
+    for (const m of msgs) {
+      if (!m || m.id === undefined || m.id === null) continue;
+      const el = document.getElementById('m' + m.id);
+      if (!el) continue;
+      if (m.pending) el.classList.add('pending');
+      if (m.deleted || m.text || m.img || m.audio || m.once || m.pending) continue;
+      const id = String(m.id);
+      if (fixReloading.has(id)) {
+        if (!el.querySelector('.fix-loading')) el.insertAdjacentHTML('beforeend', '<div class="fix-loading">Cargando contenido…</div>');
+      } else if (fixEmptyKnown.has(id)) {
+        if (!el.querySelector('.fix-empty-media')) el.insertAdjacentHTML('beforeend', '<div class="fix-empty-media">Mensaje sin contenido</div>');
+      } else {
+        el.insertAdjacentHTML('beforeend', '<div class="fix-loading">Cargando contenido…</div>');
+        fixReloadMessage(id);
+      }
+    }
+  };
+
+  /* ---------- Lectura/no leídos: actualizar la UI antes que la red ---------- */
+  let fixReadTimer = null;
+  function fixPatchChat(chatId, patch) {
+    const index = chats.findIndex(c => c.id === chatId);
+    if (index >= 0) chats[index] = { ...chats[index], ...patch };
+    if (currentChatId === chatId) currentChatDoc = { ...(currentChatDoc || {}), ...patch };
+  }
+  marcarLeido = async function (chatId) {
+    if (!me || !chatId || chatId !== currentChatId) return;
+    const c = currentChatDoc || {};
+    const unread = { ...(c.unread || {}) };
+    unread[me.id] = 0;
+    const lastSeen = { ...(c.last_seen || {}), [me.id]: Date.now() };
+    fixPatchChat(chatId, { unread, last_seen: lastSeen });
+    sb.from('chats').update({ unread, last_seen: lastSeen }).eq('id', chatId).then(({ error }) => {
+      if (error) console.warn('No se pudo actualizar la lectura:', error.message);
+    }).catch(() => {});
+    const pending = msgs.filter(m => m.sender !== me.id && !(m.read_by || []).includes(me.id));
+    pending.forEach(m => { m.read_by = [...(m.read_by || []), me.id]; });
+    if (pending.length) renderMessages();
+    await Promise.all(pending.map(m => sb.from('messages').update({ read_by: m.read_by }).eq('id', m.id).then(({ error }) => {
+      if (error) console.warn('No se pudo marcar mensaje leído:', error.message);
+    }).catch(() => {})));
+  };
+  function fixScheduleRead(chatId) {
+    if (!chatId) return;
+    clearTimeout(fixReadTimer);
+    fixReadTimer = setTimeout(() => { marcarLeido(chatId).catch(() => {}); }, 120);
+  }
+
+  /* ---------- Abrir/cerrar chat sin respuestas viejas ni suscripciones duplicadas ---------- */
+  let fixChatToken = 0;
+  function fixSetChatHeader(c, p) {
+    const group = !!(c && c.is_group);
+    if (group) {
+      $('chatName').textContent = '👥 ' + (c.name || 'Grupo');
+      $('chatAvatar').outerHTML = avatarHTML(c.photo, c.name || 'G', c.id).replace('class="avatar"', 'class="avatar" id="chatAvatar"');
+      if (!$('chatHeader').contains(grpDelBtn)) $('chatHeader').appendChild(grpDelBtn);
+      grpDelBtn.style.display = '';
+      grpSetBtn.style.display = '';
+      $('chatStatus').textContent = '';
+    } else {
+      $('chatName').textContent = (p && (p.name || p.username)) || 'Usuario';
+      $('chatAvatar').outerHTML = avatarHTML(p && p.photo, (p && (p.name || p.username)) || 'U', p && p.id).replace('class="avatar"', 'class="avatar" id="chatAvatar"');
+      grpDelBtn.style.display = 'none';
+      grpSetBtn.style.display = 'none';
+      $('chatStatus').textContent = '';
+    }
+  }
+  openChat = async function (chatId, peer) {
+    if (!me || !sb || !chatId) return;
+    const token = ++fixChatToken;
+    const existing = chats.find(c => c.id === chatId);
+    let group = !!(existing && existing.is_group);
+    let peerId = group ? null : (peer || (existing && (existing.users || []).find(x => x !== me.id)) || null);
+    currentChatId = chatId;
+    currentPeer = peerId;
+    currentChatDoc = existing || null;
+    replyTo = null;
+    msgs = [];
+    $('replyBar').classList.add('hidden');
+    $('chatStatus').textContent = '';
+    $('chatView').classList.remove('hidden');
+    $('messages').innerHTML = '<div class="empty" style="padding:40px 20px;text-align:center">Cargando mensajes…</div>';
+
+    let loading = true;
+    const buffered = [];
+    if (chatChannel) chatChannel.unsubscribe();
+    chatChannel = sb.channel('chat-' + chatId + '-' + token)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'chat_id=eq.' + chatId }, payload => {
+        if (token !== fixChatToken || currentChatId !== chatId || !me) return;
+        const m = payload.new || {};
+        const eventType = payload.eventType || payload.event;
+        if (m.chat_id && m.chat_id !== chatId) return;
+        if (loading) { buffered.push({ m, eventType }); return; }
+        fixHandleRealtimeMessage(m, eventType, chatId);
+      })
+      .subscribe();
+
+    const peerPromise = peerId ? userById(peerId).catch(() => null) : Promise.resolve(null);
+    const [chatResult, messageResult, initialPeer] = await Promise.all([
+      sb.from('chats').select('*').eq('id', chatId).maybeSingle(),
+      sb.from('messages').select('*').eq('chat_id', chatId).order('ts', { ascending: true }).limit(300),
+      peerPromise
+    ]);
+    if (token !== fixChatToken || currentChatId !== chatId || !me) return;
+    loading = false;
+    const c = { ...(existing || {}), ...(chatResult.data || {}) };
+    c.id = chatId;
+    if (!existing && !chatResult.data) { toast('No se pudo abrir el chat: ' + ((chatResult.error && chatResult.error.message) || 'chat no encontrado')); return; }
+    if (chatResult.error && !c.users) { toast('No se pudo abrir el chat: ' + chatResult.error.message); return; }
+    group = !!c.is_group;
+    if (group) peerId = null;
+    else peerId = peerId || (c.users || []).find(x => x !== me.id) || null;
+    currentPeer = peerId;
+    currentChatDoc = c;
+    msgs = (messageResult.data || []).map(fixNormalizeMessage);
+    const ids = new Set();
+    msgs = msgs.filter(m => { const id = String(m.id); if (ids.has(id)) return false; ids.add(id); return true; });
+    for (const item of buffered) {
+      const m = item.m;
+      if (!m || m.id === undefined || m.id === null) continue;
+      if (item.eventType === 'DELETE') msgs = msgs.filter(x => String(x.id) !== String(m.id));
+      else fixUpsertMessage(m, item.eventType);
+    }
+    msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+    const now = Date.now();
+    const unread = { ...(c.unread || {}) };
+    unread[me.id] = 0;
+    const lastSeen = { ...(c.last_seen || {}), [me.id]: now };
+    fixPatchChat(chatId, { unread, last_seen: lastSeen });
+    sb.from('chats').update({ unread, last_seen: lastSeen }).eq('id', chatId).then(({ error }) => {
+      if (error) console.warn('No se pudo reiniciar no leídos:', error.message);
+    }).catch(() => {});
+
+    let p = initialPeer && String(initialPeer.id) === String(peerId) ? initialPeer : null;
+    if (peerId && !p) {
+      try { p = await userById(peerId); } catch (e) { p = null; }
+    }
+    if (token !== fixChatToken || currentChatId !== chatId) return;
+    fixSetChatHeader(currentChatDoc, p);
+    renderMessages();
+    $('messages').scrollTop = $('messages').scrollHeight;
+    marcarLeido(chatId).catch(() => {});
+
+    // Guardar contacto en segundo plano; no bloquea la entrada al chat.
+    if (!group && peerId) {
+      sb.from('contacts').select('id').eq('owner', me.id).eq('contact', peerId).maybeSingle().then(({ data }) => {
+        if (data) return null;
+        return sb.from('contacts').insert({ owner: me.id, contact: peerId, name: (p && (p.name || p.username)) || '', created: Date.now() });
+      }).catch(() => {});
+    }
+    if (group) {
+      const others = (currentChatDoc.users || []).filter(x => x !== me.id);
+      Promise.all(others.map(userById)).then(users => {
+        if (token !== fixChatToken) return;
+        const names = users.filter(Boolean).map(u => u.name || u.username);
+        $('chatStatus').textContent = others.length + ' participantes: ' + names.join(', ');
+      }).catch(() => {});
+    } else if (p && p.privacy_lastseen !== 'nadie') {
+      const ls = (currentChatDoc.last_seen || {})[peerId] || 0;
+      $('chatStatus').textContent = ls && Date.now() - ls < 70000 ? 'en línea' : (ls ? 'últ. vez ' + fmtTime(ls) : '');
+    }
+    // En móvil no forzamos el teclado al abrir; al enviar sí lo mantenemos.
+    if (window.matchMedia('(pointer:fine)').matches) $('msgInput').focus({ preventScroll: true });
+  };
+
+  $('chatBack').onclick = function () {
+    const closingId = currentChatId;
+    if (closingId) {
+      marcarLeido(closingId).catch(() => {});
+      clearMyTyping().catch(() => {});
+    }
+    fixChatToken++;
+    if (chatChannel) { chatChannel.unsubscribe(); chatChannel = null; }
+    currentChatId = null;
+    currentPeer = null;
+    currentChatDoc = null;
+    msgs = [];
+    replyTo = null;
+    $('replyBar').classList.add('hidden');
+    $('chatView').classList.add('hidden');
+    if (document.activeElement === $('msgInput')) $('msgInput').blur();
+    renderChatsView();
+    pollChats();
+  };
+
+  /* ---------- Lista de chats más rápida y sin nombres globales altered ---------- */
+  renderChatsView = async function () {
+    if (!me || activeTab !== 'chats') return;
+    const items = await Promise.all(chats.map(async ch => {
+      let title, av, uid = '';
+      if (ch.is_group) {
+        title = '👥 ' + (ch.name || 'Grupo');
+        av = avatarHTML(ch.photo, ch.name || 'G', ch.id);
+      } else {
+        uid = (ch.users || []).find(x => x !== me.id) || '';
+        const p = await userById(uid);
+        title = (p && (p.name || p.username)) || 'Usuario';
+        av = avatarHTML(p && p.photo, (p && (p.name || p.username)) || 'U', uid);
+      }
+      const unread = (ch.unread || {})[me.id] || 0;
+      const typer = (ch.users || []).find(u => u !== me.id && isTyping(ch, u));
+      const prev = typer
+        ? `<span style="color:var(--accent);font-style:italic">escribiendo<span class="typing-dots"><i></i><i></i><i></i></span></span>`
+        : esc(ch.last_txt || '(sin mensajes)');
+      return `<div class="chat-item" data-id="${esc(ch.id)}" data-peer="${esc(uid)}">
+        ${av}<div class="meta"><div class="row1"><span class="name">${esc(title)}</span><span class="time">${ch.last_ts ? fmtTime(ch.last_ts) : ''}</span></div>
+        <div class="row1"><span class="prev" style="color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prev}</span>${unread ? `<span class="badge">${unread}</span>` : ''}</div></div></div>`;
+    }));
+    if (!me || activeTab !== 'chats') return;
+    $('content').innerHTML = items.length ? items.join('') : `<div class="empty" style="padding:60px 20px;text-align:center;color:var(--muted)">Sin chats todavía.<br>Pulsa ➕ para añadir a alguien con su código JET<br>o para crear un grupo.</div>`;
+    document.querySelectorAll('.chat-item').forEach(el => el.onclick = () => openChat(el.dataset.id, el.dataset.peer || null));
+  };
+  pollChats = async function () {
+    if (!me || !sb) return;
+    const uid = me.id;
+    const { data, error } = await sb.from('chats').select('*').contains('users', [uid]).order('last_ts', { ascending: false });
+    if (error || !me || me.id !== uid) return;
+    chats = (data || []).map(c => {
+      if (c.id === currentChatId) return { ...c, unread: { ...(c.unread || {}), [uid]: 0 } };
+      return c;
+    });
+    if (activeTab === 'chats') renderChatsView();
+  };
+
+  /* ---------- Enviar: una inserción, sin esperas redundantes ---------- */
+  const fixSendingChats = new Set();
+  function fixReplaceOptimistic(tempId, real) {
+    const tempIndex = msgs.findIndex(x => String(x.id) === String(tempId));
+    const realIndex = msgs.findIndex(x => String(x.id) === String(real.id));
+    if (tempIndex >= 0 && realIndex >= 0) msgs.splice(tempIndex, 1);
+    else if (tempIndex >= 0) msgs[tempIndex] = fixNormalizeMessage(real);
+    else if (realIndex < 0) msgs.push(fixNormalizeMessage(real));
+    msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  }
+  sendMessage = async function (text, img, once, audioObj) {
+    if (!me || !currentChatId || fixSendingChats.has(currentChatId)) return;
+    text = (text || '').trim();
+    if (!text && !img && !audioObj) return;
+    const chatId = currentChatId;
+    const senderId = me.id;
+    const peerId = currentPeer;
+    const chatDoc = currentChatDoc || chats.find(c => c.id === chatId) || {};
+    const myReply = replyTo;
+    const now = Date.now();
+    const tempId = 'tmp-' + now + '-' + Math.random().toString(36).slice(2, 7);
+    const row = {
+      chat_id: chatId,
+      sender: senderId,
+      text: text || '',
+      img: img || null,
+      once: !!once,
+      ts: now,
+      reply: myReply || null,
+      read_by: [senderId]
+    };
+    if (audioObj) { row.audio = audioObj.audio; row.audio_dur = audioObj.dur; }
+    const input = $('msgInput');
+    input.value = '';
+    input.style.height = 'auto';
+    replyTo = null;
+    $('replyBar').classList.add('hidden');
+    fixSendingChats.add(chatId);
+    msgs.push({ ...row, id: tempId, pending: true });
+    renderMessages();
+    $('messages').scrollTop = $('messages').scrollHeight;
+    try {
+      const { data, error } = await sb.from('messages').insert(row).select().single();
+      if (error) throw error;
+      const real = fixNormalizeMessage(data);
+      const sameAccount = !!(me && me.id === senderId);
+      const sameChat = sameAccount && currentChatId === chatId;
+      if (sameChat) fixReplaceOptimistic(tempId, real);
+      if (sameAccount) {
+        const unread = { ...(chatDoc.unread || {}) };
+        unread[senderId] = 0; // nunca contar tus propios mensajes como no leídos
+        const recipients = chatDoc.is_group
+          ? (chatDoc.users || []).filter(x => x !== senderId)
+          : (peerId ? [peerId] : (chatDoc.users || []).filter(x => x !== senderId));
+        recipients.forEach(x => { unread[x] = (unread[x] || 0) + 1; });
+        const lastSeen = { ...(chatDoc.last_seen || {}), [senderId]: now };
+        const typing = { ...(chatDoc.typing || {}) };
+        delete typing[senderId];
+        const lastTxt = audioObj ? '🎤 Audio' : (once ? '📷 1 Foto' : (img ? '📷 Foto' : text));
+        const patch = { last_ts: now, last_txt: lastTxt, unread, last_seen: lastSeen, typing };
+        fixPatchChat(chatId, patch);
+        // La actualización de lista va en segundo plano: no retrasa el envío.
+        sb.from('chats').update(patch).eq('id', chatId).then(({ error: chatError }) => {
+          if (chatError) console.warn('Mensaje guardado, pero no se actualizó la lista:', chatError.message);
+        }).catch(() => {});
+      }
+      if (sameChat) {
+        renderMessages();
+        $('messages').scrollTop = $('messages').scrollHeight;
+      }
+      return real;
+    } catch (e) {
+      msgs = msgs.filter(x => String(x.id) !== String(tempId));
+      if (me && me.id === senderId && currentChatId === chatId) {
+        renderMessages();
+        if (text && !input.value) input.value = text;
+      }
+      toast('No se pudo enviar: ' + (e.message || e));
+    } finally {
+      fixSendingChats.delete(chatId);
+    }
+  };
+  $('btnSend').addEventListener('pointerdown', e => e.preventDefault());
+  $('btnSend').addEventListener('mousedown', e => e.preventDefault());
+  $('btnSend').onclick = function () {
+    const input = $('msgInput');
+    const keepKeyboard = document.activeElement === input;
+    sendMessage(input.value.trim());
+    if (keepKeyboard) setTimeout(() => input.focus({ preventScroll: true }), 0);
+  };
+
+  /* ---------- Notificaciones: un evento INSERT por mensaje, nunca por el chat ---------- */
+  notifChat = function () {}; // desactiva los avisos antiguos basados en updates del chat
+  let fixNotifiedMessages = new Set();
+  let fixNotificationChannel = null;
+  function fixNotificationBody(m) {
+    if (m.audio) return '🎤 Audio';
+    if (m.once) return '📷 Foto de un solo uso';
+    if (m.img) return '📷 Foto';
+    return m.text || 'Nuevo mensaje';
+  }
+  async function fixShowNotification(m) {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !me) return;
+    const p = await userById(m.sender);
+    if (!me || m.sender === me.id) return;
+    const title = '💬 ' + ((p && (p.name || p.username)) || 'ChatJET');
+    const options = {
+      body: fixNotificationBody(m),
+      tag: 'chatjet-message-' + m.id,
+      icon: 'Imagenes/logoo.jpg',
+      data: { chatId: m.chat_id, peerId: m.sender, url: './' }
+    };
+    let shownWithWorker = false;
+    if ('serviceWorker' in navigator) {
+      try {
+        const registration = await navigator.serviceWorker.getRegistration();
+        if (registration) { await registration.showNotification(title, options); shownWithWorker = true; }
+      } catch (e) { /* se usa Notification si el service worker no está disponible */ }
+    }
+    if (!shownWithWorker) {
+      const n = new Notification(title, options);
+      n.onclick = () => {
+        window.focus();
+        const c = chats.find(x => x.id === m.chat_id);
+        openChat(m.chat_id, c && c.is_group ? null : m.sender);
+        n.close();
+      };
+    }
+  }
+  function fixNotifyMessage(m) {
+    if (!me || !m || m.sender === me.id) return;
+    const id = String(m.id);
+    if (fixNotifiedMessages.has(id)) return;
+    fixNotifiedMessages.add(id);
+    if (fixNotifiedMessages.size > 800) fixNotifiedMessages = new Set([...fixNotifiedMessages].slice(-400));
+    if (document.visibilityState === 'visible' && currentChatId === m.chat_id) return;
+    fixShowNotification(m).catch(() => {});
+  }
+  function fixSetupMessageNotifications() {
+    if (fixNotificationChannel) { fixNotificationChannel.unsubscribe(); fixNotificationChannel = null; }
+    if (!sb || !me) return;
+    fixNotificationChannel = sb.channel('notifications-' + me.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+        const m = payload.new;
+        if (!m || !me || m.sender === me.id) return;
+        fixNotifyMessage(m);
+      })
+      .subscribe();
+  }
+  fixSetupMessageNotifications();
+
+  /* ---------- Push: service worker relativo y permiso explícito ---------- */
+  setupPush = async function () {
+    if (!sb || !me || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    try {
+      const registration = await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+      const bytes = Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+      const json = JSON.parse(JSON.stringify(subscription));
+      const { error } = await sb.from('push_subs').upsert({ user_id: me.id, endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth }, { onConflict: 'endpoint' });
+      if (error) console.warn('Push subscription:', error.message);
+    } catch (e) { console.log('Push no disponible:', e.message || e); }
+  };
+
+  /* ---------- Cuentas guardadas en este dispositivo (sin guardar contraseñas) ---------- */
+  const fixAccountsKey = 'chatjet_accounts_v1';
+  let fixAccounts = {};
+  try { fixAccounts = JSON.parse(localStorage.getItem(fixAccountsKey) || '{}') || {}; } catch (e) { fixAccounts = {}; }
+  let fixAccountBusy = false;
+  let fixAccountAddition = false;
+  const fixEnterPromises = new Map();
+  function fixSaveAccounts() {
+    try { localStorage.setItem(fixAccountsKey, JSON.stringify(fixAccounts)); } catch (e) { console.warn('No se pudieron guardar las cuentas:', e.message); }
+  }
+  async function fixRememberAccount() {
+    if (!me || !sb) return;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    fixAccounts[me.id] = {
+      session,
+      name: me.name || me.username || 'Usuario',
+      username: me.username || '',
+      updated: Date.now()
+    };
+    fixSaveAccounts();
+  }
+  function fixAccountTitle(uid, entry) {
+    if (me && me.id === uid) return me.name || me.username || 'Yo';
+    return (entry && (entry.name || entry.username)) || 'Cuenta';
+  }
+  async function fixOpenAccounts() {
+    if (me) await fixRememberAccount();
+    const entries = Object.entries(fixAccounts).sort((a, b) => {
+      if (me && a[0] === me.id) return -1;
+      if (me && b[0] === me.id) return 1;
+      return (b[1].updated || 0) - (a[1].updated || 0);
+    });
+    const tiles = entries.map(([uid, entry]) => {
+      const name = fixAccountTitle(uid, entry);
+      const initial = (name || '?').trim()[0] || '?';
+      return `<button class="account-tile ${me && me.id === uid ? 'current' : ''}" data-account="${esc(uid)}">
+        <span class="account-avatar">${esc(initial.toUpperCase())}</span>
+        <span class="account-name">${esc(name)}${me && me.id === uid ? '<span class="account-sub"> · actual</span>' : ''}</span>
+        <span class="account-sub">@${esc((entry && entry.username) || '')}</span>
+      </button>`;
+    }).join('');
+    const w = openModal(`<h3>👥 Cuentas de este dispositivo</h3>
+      <p style="color:var(--muted);font-size:13px">Toca una cuenta para entrar sin escribir la contraseña otra vez.</p>
+      <div class="account-grid">${tiles || '<p>No hay cuentas guardadas todavía.</p>'}</div>
+      <button class="btn" id="fixAddAccount" style="width:100%">＋ Añadir otra cuenta</button>
+      <p style="color:var(--muted);font-size:11px;margin-top:12px">Las sesiones se guardan en este navegador; no se guardan contraseñas.</p>`);
+    w.querySelectorAll('[data-account]').forEach(button => button.onclick = () => {
+      const uid = button.dataset.account;
+      w.remove();
+      if (me && me.id === uid) return;
+      fixSwitchAccount(uid);
+    });
+    w.querySelector('#fixAddAccount').onclick = () => { w.remove(); fixStartAddAccount(); };
+  }
+  async function fixSwitchAccount(uid) {
+    if (fixAccountBusy || !sb) return;
+    const saved = fixAccounts[uid];
+    if (!saved || !saved.session) { toast(' Esa cuenta ya no tiene una sesión guardada'); return; }
+    fixAccountBusy = true;
+    try {
+      await fixRememberAccount();
+      const { error } = await sb.auth.setSession(saved.session);
+      if (error) throw error;
+      await entrar(uid);
+      toast('Cuenta cambiada ✅');
+    } catch (e) {
+      toast('No se pudo cambiar de cuenta: ' + (e.message || e));
+    } finally {
+      fixAccountBusy = false;
+    }
+  }
+  async function fixStartAddAccount() {
+    await fixRememberAccount();
+    fixAccountAddition = true;
+    authMode = 'signup';
+    $('authMainBtn').textContent = 'Crear cuenta';
+    $('authSwitchBtn').textContent = 'Ya tengo cuenta, iniciar sesión';
+    $('authUser').value = '';
+    $('authPass').value = '';
+    $('authMsg').textContent = 'Crea otra cuenta; la anterior quedará guardada en este dispositivo.';
+    $('mainScreen').classList.add('hidden');
+    $('chatView').classList.add('hidden');
+    $('authScreen').classList.remove('hidden');
+    fixAuthCancel.classList.toggle('hidden', !me);
+  }
+  async function fixHandleAddAccount() {
+    const u = $('authUser').value.trim();
+    const p = $('authPass').value;
+    if (!u || u.length < 3) { $('authMsg').textContent = 'El usuario necesita al menos 3 letras'; return; }
+    if (!p || p.length < 6) { $('authMsg').textContent = 'La contraseña necesita al menos 6 caracteres'; return; }
+    try {
+      if (authMode === 'signup') {
+        try {
+          const exists = await userByField('username_lower', u.toLowerCase());
+          if (exists) { $('authMsg').textContent = 'Ese nombre de usuario ya está cogido'; return; }
+        } catch (e) { /* sin sesión todavía, Supabase validará el nombre interno */ }
+        const { error } = await sb.auth.signUp({ email: emailOf(u), password: p });
+        if (error) { $('authMsg').textContent = traducir(error); return; }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email: emailOf(u), password: p });
+        if (error) { $('authMsg').textContent = traducir(error); return; }
+      }
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { $('authMsg').textContent = 'Cuenta creada. Confirma el correo si tu proyecto lo exige.'; return; }
+      fixAccountAddition = false;
+      fixAuthCancel.classList.add('hidden');
+      await entrar(session.user.id);
+    } catch (e) { $('authMsg').textContent = 'Error: ' + (e.message || e); }
+  }
+
+  const fixAccountButton = document.createElement('button');
+  fixAccountButton.className = 'icon-btn';
+  fixAccountButton.title = 'Cuentas de este dispositivo';
+  fixAccountButton.textContent = '👥';
+  fixAccountButton.onclick = fixOpenAccounts;
+  $('topbar').insertBefore(fixAccountButton, $('btnNewChat'));
+  const fixAuthAccounts = document.createElement('button');
+  fixAuthAccounts.className = 'link-btn';
+  fixAuthAccounts.textContent = 'Cuentas guardadas en este dispositivo';
+  fixAuthAccounts.onclick = fixOpenAccounts;
+  $('authScreen').querySelector('.auth-card').appendChild(fixAuthAccounts);
+  const fixAuthCancel = document.createElement('button');
+  fixAuthCancel.className = 'link-btn hidden';
+  fixAuthCancel.textContent = 'Volver a mis cuentas';
+  fixAuthCancel.onclick = () => {
+    fixAccountAddition = false;
+    fixAuthCancel.classList.add('hidden');
+    if (me) {
+      $('authScreen').classList.add('hidden');
+      $('mainScreen').classList.remove('hidden');
+    } else fixOpenAccounts();
+  };
+  $('authScreen').querySelector('.auth-card').appendChild(fixAuthCancel);
+
+  const fixAuthMainBase = $('authMainBtn').onclick;
+  $('authMainBtn').onclick = async function (event) {
+    if (fixAccountAddition) return fixHandleAddAccount();
+    if (fixAuthMainBase) return fixAuthMainBase.call(this, event);
+  };
+
+  const fixEnterBase = entrar;
+  entrar = function (uid) {
+    if (fixEnterPromises.has(uid)) return fixEnterPromises.get(uid);
+    const promise = (async () => {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (me && me.id === uid) {
+        await fixRememberAccount();
+        fixSetupMessageNotifications();
+        return;
+      }
+      if (me && me.id !== uid) {
+        if (fixNotificationChannel) { fixNotificationChannel.unsubscribe(); fixNotificationChannel = null; }
+        if (chatChannel) { chatChannel.unsubscribe(); chatChannel = null; }
+        chats = [];
+        msgs = [];
+        currentChatId = null;
+        currentPeer = null;
+        currentChatDoc = null;
+        replyTo = null;
+        userCache.clear();
+        $('chatView').classList.add('hidden');
+      }
+      await fixEnterBase(uid);
+      await fixRememberAccount();
+      fixSetupMessageNotifications();
+    })().finally(() => fixEnterPromises.delete(uid));
+    fixEnterPromises.set(uid, promise);
+    return promise;
+  };
+  const fixSalirUIBase = salirUI;
+  salirUI = function () {
+    const uid = me && me.id;
+    if (uid && !fixAccountBusy) { delete fixAccounts[uid]; fixSaveAccounts(); }
+    if (fixNotificationChannel) { fixNotificationChannel.unsubscribe(); fixNotificationChannel = null; }
+    fixSalirUIBase();
+    currentChatId = null;
+    currentPeer = null;
+    currentChatDoc = null;
+    msgs = [];
+    replyTo = null;
+    fixAccountAddition = false;
+    fixAuthCancel.classList.add('hidden');
+  };
+
+  if (me) fixSetupMessageNotifications();
+})();
+
 </script>
 </body>  
 </html>

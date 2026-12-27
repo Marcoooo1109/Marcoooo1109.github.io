@@ -11,6 +11,6 @@ self.addEventListener('notificationclick',e=>{
   e.notification.close();
   e.waitUntil(clients.matchAll({type:'window'}).then(cs=>{
     for(const c of cs) if('focus' in c) return c.focus();
-    return clients.openWindow((e.notification.data&&e.notification.data.url)||'/');
+    return clients.openWindow((e.notification.data&&e.notification.data.url)||'./');
   }));
 });
