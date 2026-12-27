@@ -3,7 +3,7 @@ self.addEventListener('activate',e=>self.clients.claim());
 self.addEventListener('push',e=>{
   let d={};
   try{ d=e.data.json(); }catch(_){}
-  e.waitUntil(self.registration.showNotification(d.title||'💬 ChatJET',{
+  e.waitUntil(self.registration.showNotification(d.title||'FlyerJ',{
     body:d.body||'', tag:d.tag||'chatjet', data:{url:d.url||'/'}
   }));
 });
