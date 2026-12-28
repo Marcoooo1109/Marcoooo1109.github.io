@@ -5,7 +5,10 @@
 <link rel="icon" type="image/jpg" href="Imagenes/logoo.jpg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title></title>
+
+<title>FlyerJ</title>
+
+<link rel="apple-touch-icon" href="Imagenes/logoo.jpg">
 <style>
 :root{
   --accent:#3b82f6; --accent-dark:#2f6fd0; --bg:#eef2f7; --panel:#fff;
@@ -178,7 +181,7 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
 <!-- ================= AUTH ================= -->
 <div id="authScreen">
   <div class="auth-card">
-    <h1><span class="logoBubble">💬</span>ChatJET</h1>
+    <h1><span class="logoBubble">💬</span>FlyerJ</h1>
     <p class="sub">Tus chats, tu estilo.</p>
     <div class="info-box">👥 Crea tu cuenta con <b>nombre de usuario y contraseña</b>. Recibirás un <b>código de usuario</b> que otras personas usarán para chatear contigo.</div>
     <div id="authMsg"></div>
@@ -192,7 +195,7 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
 <!-- ================= MAIN ================= -->
 <div id="mainScreen" class="hidden" style="flex-direction:column">
   <header id="topbar">
-    <span class="logo">ChatJET</span>
+    <span class="logo">FlyerJ</span>
     <span class="grow"></span>
     <button class="icon-btn" id="btnColor" title="Cambiar color del tema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3 12 3z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg></button>
     <button class="icon-btn" id="btnNewChat" title="Nuevo chat (añadir por código)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -712,7 +715,7 @@ function renderPerfil(){
         <div class="swatch-row">${THEMES.map((t,i)=>`<div class="swatch" data-t="${i}" style="background:${t[0]}"></div>`).join('')}</div>
       </div>
       <button class="btn" id="logoutBtn" style="width:100%;margin-top:14px;background:#e74c3c">Cerrar sesión</button>
-      <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">Versión Supabase de ChatJET</p>
+      <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">Versión Supabase de FlyerJ</p>
     </div>`;
   $('codeChip').onclick=()=>{ navigator.clipboard.writeText(me.code); toast('Código copiado 📋'); };
   $('pfSave').onclick=async()=>{
@@ -1299,11 +1302,23 @@ function setupRealtimeChats(){
     .on('postgres_changes',{event:'*',schema:'public',table:'chats'},p=>{
       const c=p.new; if(!c||!me) return;
       if(!(c.users||[]).includes(me.id)) return;
+
+      const previous=chats.find(x=>x.id===c.id);
+      const oldTs=previous?(previous.last_ts||0):0;
+      const oldUnread=previous?((previous.unread||{})[me.id]||0):0;
+      const newUnread=(c.unread||{})[me.id]||0;
+
+      const isNewMessage=!!c.last_ts && Date.now()-c.last_ts<15000 &&
+        (c.last_ts>oldTs || newUnread>oldUnread);
+
       const i=chats.findIndex(x=>x.id===c.id);
       if(i>=0) chats[i]={...chats[i],...c}; else chats.push(c);
+
       const at=document.querySelector('#tabbar button.active');
       if(!at||at.dataset.tab==='chats') renderChatsView();
-      notifChat(c);
+
+      // Solo avisar por un mensaje reciente, no por "escribiendo..." ni lecturas.
+      if(isNewMessage && newUnread>0 && currentChatId!==c.id) notifChat(c);
     })
     .subscribe();
 }
@@ -1731,7 +1746,445 @@ async function setupPush(){
     console.log('PUSH REGISTRADO ✅');
   }catch(e){ console.log('push no disponible:',e.message||e); }
 }
-applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
+/* ===== NOMBRES PRIVADOS DE CONTACTOS ===== */
+
+const privateNickCache = new Map();
+
+async function getPrivateNick(uid) {
+  if (!me || !uid || uid === me.id) return '';
+
+  const key = me.id + '|' + uid;
+  if (privateNickCache.has(key)) return privateNickCache.get(key);
+
+  const { data, error } = await sb.from('contact_nicknames')
+    .select('nickname')
+    .eq('owner', me.id)
+    .eq('contact', uid)
+    .maybeSingle();
+
+  if (error) return '';
+
+  const nick = ((data && data.nickname) || '').trim();
+  privateNickCache.set(key, nick);
+  return nick;
+}
+
+async function privateContactName(uid) {
+  const u = await userById(uid);
+  if (!u) return 'Usuario';
+
+  const nick = await getPrivateNick(uid);
+
+  // Si no tiene apodo, muestra su nombre de usuario.
+  return nick || u.username || u.name || 'Usuario';
+}
+
+async function editPrivateContactName(uid) {
+  if (!me || !uid) return;
+
+  const u = await userById(uid);
+  if (!u) return;
+
+  const oldNick = await getPrivateNick(uid);
+
+  const value = prompt(
+    'Nombre visible solo para ti.\n' +
+    'Déjalo vacío para mostrar @' + (u.username || 'usuario') + ':',
+    oldNick
+  );
+
+  if (value === null) return;
+
+  const nickname = value.trim();
+
+  const { error } = await sb.from('contact_nicknames').upsert(
+    {
+      owner: me.id,
+      contact: uid,
+      nickname: nickname
+    },
+    { onConflict: 'owner,contact' }
+  );
+
+  if (error) {
+    toast('Error: ' + error.message);
+    return;
+  }
+
+  privateNickCache.set(me.id + '|' + uid, nickname);
+
+  toast(
+    nickname
+      ? 'Nombre privado guardado'
+      : 'Se mostrará @' + (u.username || 'usuario')
+  );
+
+  if (currentPeer === uid) {
+    $('chatName').textContent = await privateContactName(uid);
+  }
+
+  renderChatsView();
+}
+
+// Botón para editar el nombre desde el chat.
+const privateEditBtn = document.createElement('button');
+privateEditBtn.className = 'icon-btn';
+privateEditBtn.textContent = '✏️';
+privateEditBtn.title = 'Cambiar nombre solo para mí';
+privateEditBtn.style.display = 'none';
+privateEditBtn.onclick = () => editPrivateContactName(currentPeer);
+$('chatHeader').appendChild(privateEditBtn);
+
+// Cambia el nombre en la lista de chats sin reescribir toda la función original.
+const _renderChatsPrivateNames = renderChatsView;
+
+renderChatsView = async function () {
+  await _renderChatsPrivateNames();
+
+  for (const row of document.querySelectorAll('.chat-item[data-peer]')) {
+    const uid = row.dataset.peer;
+    if (!uid) continue;
+
+    const label = row.querySelector('.name');
+    if (label) {
+      label.textContent = await privateContactName(uid);
+    }
+  }
+};
+
+// Cambia el nombre en la cabecera del chat.
+const _openChatPrivateNames = openChat;
+
+openChat = async function (id, peer) {
+  await _openChatPrivateNames(id, peer);
+
+  const isGroup = currentChatDoc && currentChatDoc.is_group;
+
+  const uid = peer || (
+    me && currentChatDoc &&
+    (currentChatDoc.users || []).find(x => x !== me.id)
+  );
+
+  privateEditBtn.style.display = !isGroup && uid ? '' : 'none';
+
+  if (!isGroup && uid) {
+    $('chatName').textContent = await privateContactName(uid);
+  }
+};
+
+// Las notificaciones también usan el nombre privado.
+notifChat = async function (c) {
+  if (!me || !c || currentChatId === c.id) return;
+
+  if (
+    (c.unread || {})[me.id] > 0 &&
+    c.last_ts &&
+    Date.now() - c.last_ts < 15000
+  ) {
+    playPing();
+  }
+
+  if (
+    !c.last_txt ||
+    typeof Notification === 'undefined' ||
+    Notification.permission !== 'granted'
+  ) return;
+
+  if (c.is_group) {
+    try {
+      const n = new Notification(
+        '👥 ' + (c.name || 'Grupo'),
+        { body: c.last_txt, tag: 'chatjet-' + c.id }
+      );
+
+      n.onclick = () => {
+        window.focus();
+        openChat(c.id, null);
+        n.close();
+      };
+    } catch (e) {}
+    return;
+  }
+
+  const peerUid = (c.users || []).find(x => x !== me.id);
+  if (!peerUid) return;
+
+  const name = await privateContactName(peerUid);
+
+  try {
+    const n = new Notification('💬 ' + name, {
+      body: c.last_txt,
+      tag: 'chatjet-' + c.id
+    });
+
+    n.onclick = () => {
+      window.focus();
+      openChat(c.id, peerUid);
+      n.close();
+    };
+  } catch (e) {}
+};
+/* ===== DESLIZAR MENSAJE PARA RESPONDER ===== */
+(() => {
+  const style = document.createElement('style');
+  style.textContent = `
+    #messages { overflow-x: hidden; }
+
+    #messages .msg {
+      touch-action: pan-y;
+    }
+
+    #messages .msg img {
+      -webkit-user-drag: none;
+    }
+
+    #messages .msg.swiping {
+      animation: none !important;
+      transition: none !important;
+      z-index: 20;
+    }
+
+    #messages .msg.swiping::after {
+      content: '↩';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      line-height: 1;
+      opacity: var(--swipe-opacity, 0);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    #messages .msg.swiping.swipe-right::after {
+      left: -34px;
+    }
+
+    #messages .msg.swiping.swipe-left::after {
+      right: -34px;
+    }
+
+    body.swipe-reply-dragging {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const list = $('messages');
+
+  const state = {
+    el: null,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    dx: 0,
+    horizontal: false,
+    cancelled: false
+  };
+
+  let suppressClickUntil = 0;
+
+  function resetState() {
+    state.el = null;
+    state.pointerId = null;
+    state.startX = 0;
+    state.startY = 0;
+    state.dx = 0;
+    state.horizontal = false;
+    state.cancelled = false;
+    document.body.classList.remove('swipe-reply-dragging');
+  }
+
+  function resetBubble(el) {
+    el.classList.remove('swiping', 'swipe-right', 'swipe-left');
+    el.style.removeProperty('--swipe-opacity');
+    el.style.transition = 'transform .18s ease';
+    el.style.transform = 'translateX(0)';
+
+    clearTimeout(el._swipeResetTimer);
+    el._swipeResetTimer = setTimeout(() => {
+      el.style.transform = '';
+      el.style.transition = '';
+    }, 200);
+  }
+
+  list.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const el = target.closest('.msg');
+    if (!el || !list.contains(el)) return;
+
+    // No iniciar el gesto sobre botones o controles.
+    if (target.closest('button, a, input, textarea, select, .actions, [data-react]')) {
+      return;
+    }
+
+    if (state.el) return;
+
+    clearTimeout(el._swipeResetTimer);
+    el.style.transform = '';
+    el.style.transition = '';
+
+    state.el = el;
+    state.pointerId = e.pointerId;
+    state.startX = e.clientX;
+    state.startY = e.clientY;
+    state.dx = 0;
+    state.horizontal = false;
+    state.cancelled = false;
+  });
+
+  document.addEventListener('pointermove', e => {
+    if (!state.el || e.pointerId !== state.pointerId) return;
+
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+    state.dx = dx;
+
+    if (!state.horizontal && !state.cancelled) {
+      // Si primero fue vertical, dejamos que haga scroll normal.
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+        state.cancelled = true;
+        resetState();
+        return;
+      }
+
+      // Si primero fue horizontal, activamos el efecto.
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+        state.horizontal = true;
+        state.el.classList.add('swiping');
+        state.el.style.animation = 'none';
+        state.el.style.transition = 'none';
+        document.body.classList.add('swipe-reply-dragging');
+      } else {
+        return;
+      }
+    }
+
+    if (state.cancelled) return;
+
+    e.preventDefault();
+
+    const el = state.el;
+    const clamped = Math.max(-70, Math.min(70, dx));
+
+    el.style.transform = `translateX(${clamped}px)`;
+    el.classList.toggle('swipe-right', dx >= 0);
+    el.classList.toggle('swipe-left', dx < 0);
+    el.style.setProperty(
+      '--swipe-opacity',
+      Math.min(1, Math.abs(dx) / 45)
+    );
+  }, { passive: false });
+
+  function finishSwipe(e, cancelled) {
+    if (!state.el || e.pointerId !== state.pointerId) return;
+
+    const el = state.el;
+    const wasHorizontal = state.horizontal && !state.cancelled;
+    const shouldReply =
+      !cancelled &&
+      wasHorizontal &&
+      Math.abs(state.dx) >= 45;
+
+    if (wasHorizontal) {
+      resetBubble(el);
+      // Evita abrir foto, reproducir audio o hacer clic después del gesto.
+      suppressClickUntil = Date.now() + 400;
+    }
+
+    resetState();
+
+    if (shouldReply) {
+      accion('reply', el.id.slice(1));
+    }
+  }
+
+  document.addEventListener('pointerup', e => finishSwipe(e, false));
+  document.addEventListener('pointercancel', e => finishSwipe(e, true));
+
+  // Evita clicks accidentales después de deslizar.
+  list.addEventListener('click', e => {
+    if (Date.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // Evita que la imagen se arrastre normalmente.
+  list.addEventListener('dragstart', e => {
+    if (e.target instanceof Element && e.target.closest('.msg')) {
+      e.preventDefault();
+    }
+  });
+})();
+/* ===== QUITAR CHAT PARA MÍ ===== */
+(() => {
+  const btn = document.createElement('button');
+  btn.className = 'icon-btn';
+  btn.textContent = '❌';
+  btn.title = 'Quitar chat para mí';
+  btn.style.display = 'none';
+
+  btn.onclick = async () => {
+    if (!currentChatId) return;
+
+    const c = chats.find(x => x.id === currentChatId) || currentChatDoc;
+    if (!c) return;
+
+    if (!confirm(
+      '¿Quitar este chat de tu lista?' +
+      '\n\nEl otro usuario lo seguirá viendo' +
+      ' y los mensajes no se borrarán.'
+    )) return;
+
+    const { error } = await sb.rpc('remove_chat_for_me', {
+      chatid: c.id
+    });
+
+    if (error) {
+      toast('Error: ' + error.message);
+      return;
+    }
+
+    if (chatChannel) {
+      chatChannel.unsubscribe();
+      chatChannel = null;
+    }
+
+    chats = chats.filter(x => x.id !== c.id);
+
+    currentChatId = null;
+    currentPeer = null;
+    currentChatDoc = null;
+    msgs = [];
+    replyTo = null;
+
+    $('replyBar').classList.add('hidden');
+    $('chatView').classList.add('hidden');
+    btn.style.display = 'none';
+
+    if (activeTab === 'chats') renderChatsView();
+
+    toast('Chat quitado de tu lista');
+  };
+
+  $('chatHeader').appendChild(btn);
+
+  const previousOpenChat = openChat;
+
+  openChat = async function (id, peer) {
+    await previousOpenChat(id, peer);
+    btn.style.display = '';
+  };
+})();
+applyTheme(parseInt(localStorage.getItem('FlyerJ_theme')||'0'));
 </script>
 </body>  
 </html>
