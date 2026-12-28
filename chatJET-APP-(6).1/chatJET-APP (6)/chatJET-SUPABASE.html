@@ -1942,7 +1942,7 @@ notifChat = async function (c) {
     }
 
     #messages .msg.swiping::after {
-      content: '↩️';
+      content: '↩';
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
@@ -2120,6 +2120,66 @@ notifChat = async function (c) {
       e.preventDefault();
     }
   });
+})();
+/* ===== QUITAR CHAT PARA MÍ ===== */
+(() => {
+  const btn = document.createElement('button');
+  btn.className = 'icon-btn';
+  btn.textContent = '❌';
+  btn.title = 'Quitar chat para mí';
+  btn.style.display = 'none';
+
+  btn.onclick = async () => {
+    if (!currentChatId) return;
+
+    const c = chats.find(x => x.id === currentChatId) || currentChatDoc;
+    if (!c) return;
+
+    if (!confirm(
+      '¿Quitar este chat de tu lista?' +
+      '\n\nEl otro usuario lo seguirá viendo' +
+      ' y los mensajes no se borrarán.'
+    )) return;
+
+    const { error } = await sb.rpc('remove_chat_for_me', {
+      chatid: c.id
+    });
+
+    if (error) {
+      toast('Error: ' + error.message);
+      return;
+    }
+
+    if (chatChannel) {
+      chatChannel.unsubscribe();
+      chatChannel = null;
+    }
+
+    chats = chats.filter(x => x.id !== c.id);
+
+    currentChatId = null;
+    currentPeer = null;
+    currentChatDoc = null;
+    msgs = [];
+    replyTo = null;
+
+    $('replyBar').classList.add('hidden');
+    $('chatView').classList.add('hidden');
+    btn.style.display = 'none';
+
+    if (activeTab === 'chats') renderChatsView();
+
+    toast('Chat quitado de tu lista');
+  };
+
+  $('chatHeader').appendChild(btn);
+
+  const previousOpenChat = openChat;
+
+  openChat = async function (id, peer) {
+    await previousOpenChat(id, peer);
+    btn.style.display = '';
+  };
 })();
 applyTheme(parseInt(localStorage.getItem('chatjet_theme')||'0'));
 </script>
