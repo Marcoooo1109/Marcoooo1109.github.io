@@ -181,7 +181,7 @@ header#topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header) 
 <!-- ================= AUTH ================= -->
 <div id="authScreen">
   <div class="auth-card">
-    <h1><span class="logoBubble">💬</span>FyerJ</h1>
+    <h1><span class="logoBubble">💬</span>FlyerJ</h1>
     <p class="sub">Tus chats, tu estilo.</p>
     <div class="info-box">👥 Crea tu cuenta con <b>nombre de usuario y contraseña</b>. Recibirás un <b>código de usuario</b> que otras personas usarán para chatear contigo.</div>
     <div id="authMsg"></div>
@@ -1739,8 +1739,16 @@ async function setupPush(){
     }
     await navigator.serviceWorker.ready;
     const bytes=Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-    let sub=await reg.pushManager.getSubscription();
-    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+    let sub = await reg.pushManager.getSubscription();
+
+      if (sub) {
+          await sub.unsubscribe();
+      }
+
+      sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: bytes
+    });
     const j=JSON.parse(JSON.stringify(sub));
     await sb.from('push_subs').upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
     console.log('PUSH REGISTRADO ✅');
